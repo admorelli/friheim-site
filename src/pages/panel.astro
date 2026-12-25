@@ -4,7 +4,7 @@ import Base from "../layouts/Base.astro";
 <Base title="Account panel" current="/panel/">
   <main id="content"><div class="wrap">
     <h1>Account panel</h1>
-    <p class="muted">One Friheim account for the game and the site, across Pure, Swift and Storm. This panel is read-only in the closed-testers phase; registration is manual and online registration is not open yet.</p>
+    <p class="muted">One Friheim account for the game and the site, across Pure, Swift and Storm. Create it here or in the launcher — no provider account needed — then sign in once and choose your server.</p>
 
     <section class="card" id="panel-login">
       <h2>Sign in</h2>
@@ -15,7 +15,22 @@ import Base from "../layouts/Base.astro";
         <button class="btn-play" type="submit">Sign in</button>
         <p class="muted" id="login-error" role="alert" hidden></p>
       </form>
-      <p class="muted">Password recovery and two-factor authentication arrive with beta registration. Google and Discord sign-in are planned as optional links after password sign-in — never as a replacement for it.</p>
+      <p class="muted">Password recovery and two-factor authentication arrive with beta. Google and Discord sign-in are planned as optional links after password sign-in — never as a replacement for it.</p>
+      <h3>Create account</h3>
+      <p class="muted" id="register-note">Checking whether registration is open…</p>
+      <form id="register-form" hidden>
+        <label>Username <input name="username" autocomplete="username" required minlength="4" maxlength="23" pattern="[A-Za-z0-9_-]+" /></label>
+        <label>Email <input name="email" type="email" autocomplete="email" required maxlength="39" /></label>
+        <label>Character sex
+          <select name="sex"><option value="M">Male</option><option value="F">Female</option></select>
+        </label>
+        <label>Password (10+ characters) <input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128" /></label>
+        <label>Repeat password <input name="password2" type="password" autocomplete="new-password" required minlength="10" maxlength="128" /></label>
+        <label><input type="checkbox" name="acceptRules" required /> I accept the server rules</label>
+        <input name="website" tabindex="-1" autocomplete="off" hidden aria-hidden="true" />
+        <button class="btn-play" type="submit">Create account and sign in</button>
+        <p class="muted" id="register-error" role="alert" hidden></p>
+      </form>
       <h3>Create account with a provider</h3>
       <p class="muted">Optional and explicit: the provider only pre-fills this form with data you consent to share. Nothing is created silently, and an existing account is never merged by email.</p>
       <div id="sso-buttons">
@@ -219,6 +234,54 @@ import Base from "../layouts/Base.astro";
     $("logout").addEventListener("click", async () => {
       await api("/api/auth/logout", { method: "POST", headers }).catch(() => {});
       location.reload();
+    });
+    // Registration without SSO: the API decides the mode. Local
+    // testers get an honest captcha placeholder note (honeypot +
+    // rate limit, no fake widget); email verification is recorded
+    // as pending and no mail is sent yet — say so, never fake it.
+    let registerStartedAt = Date.now();
+    api("/api/register/config").then((cfg) => {
+      const note = $("register-note");
+      if (!cfg.enabled) {
+        note.textContent = "Online registration is not open right now. In this closed-testers phase, accounts are created manually by the Friheim team.";
+        return;
+      }
+      $("register-form").hidden = false;
+      registerStartedAt = Date.now();
+      note.textContent = cfg.mode === "local"
+        ? "Local testers registration: no captcha yet (rate-limited instead) and no verification email is sent yet — your account works immediately on Pure, Swift and Storm. A real captcha and email verification arrive before public opening."
+        : "Your account works immediately on Pure, Swift and Storm. Email verification is recorded as pending; no verification email is sent yet.";
+    }).catch(() => {
+      $("register-note").textContent = "Account service unavailable. Registration cannot be checked right now — try again in a little while.";
+    });
+    $("register-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = new FormData(event.target);
+      const err = $("register-error");
+      if (form.get("password") !== form.get("password2")) {
+        err.textContent = "Passwords do not match.";
+        err.hidden = false;
+        return;
+      }
+      try {
+        await api("/api/register", {
+          method: "POST", headers,
+          body: JSON.stringify({
+            username: form.get("username"), email: form.get("email"),
+            sex: form.get("sex"), password: form.get("password"),
+            acceptRules: form.get("acceptRules") === "on",
+            website: form.get("website") || "",
+            elapsedMs: Date.now() - registerStartedAt,
+          }),
+        });
+        event.target.reset();
+        await loadDashboard();
+      } catch (e) {
+        event.target.elements.password.value = "";
+        event.target.elements.password2.value = "";
+        err.textContent = e.message;
+        err.hidden = false;
+      }
     });
     api("/api/auth/sso/providers").then((body) => {
       const test = body.providers.find((p) => p.id === "test");
