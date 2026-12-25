@@ -20,6 +20,13 @@ pages, identity tokens, and a tiny JS island for live status/news.
   put sign-in, panel or live status on Pages. Never the API,
   database, patch downloads or Gravity data on Pages either. Pages
   activation and custom domain are the owner's explicit decisions.
+- **One global account** (Allan, 2026-12-25): a single "Sign in" in
+  the header (never "Sign in · Pure/Swift/Storm"), login/logout/me
+  only via `/api/pure/*`, one `friheim_panel` session cookie never
+  rewritten per realm. The panel's realm tabs only choose whose
+  characters/data to view (`/api/pure/me/characters?realm=<id>`,
+  `/api/pure/me/realms`); switching realm never signs out.
+  Swift/Storm APIs serve status/news only from this site.
 - No Node in production: Astro builds static HTML/CSS/JS; the runtime
   container serves files and proxies `/api/*`. Node/TypeScript exist
   at build time only (Allan, 2026-12-25: Astro acceptable, no Node/TS

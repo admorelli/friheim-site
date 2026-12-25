@@ -29,11 +29,31 @@ import { isDevlog } from "../lib/mode";
     <div class="wrap">
       <h2>One family, three paces</h2>
       <p class="muted">You choose the server, never a rate: each server's XP rate is fixed, set by Friheim and the same for everyone — no per-player slider.</p>
-      <div class="grid">
-        <article class="card"><h3><span class="accent accent-pure"><span class="diamond diamond-accent" aria-hidden="true"></span>Pure</span></h3><p>The original, calm and faithful, at 3x EXP and 2x drops. This is Midgard Pure, the server running now.</p></article>
-        <article class="card"><h3><span class="accent accent-swift"><span class="diamond diamond-accent" aria-hidden="true"></span>Swift</span></h3><p>Fast and light, for those with less time, at 10x EXP and 5x drops. Planned, not open yet.</p></article>
-        <article class="card"><h3><span class="accent accent-storm"><span class="diamond diamond-accent" aria-hidden="true"></span>Storm</span></h3><p>Intense, but still clean and free of pay-to-win, at 50x EXP and 10x drops. Planned, not open yet.</p></article>
+      <div class="server-accordion">
+        <details class="card server-card" name="friheim-server" open>
+          <summary><span class="accent accent-pure"><span class="diamond diamond-accent" aria-hidden="true"></span>Pure</span></summary>
+          <p><strong>3x EXP · 2x drops · 1x cards.</strong> The original, calm and faithful. This is Midgard Pure, the server running now.</p>
+        </details>
+        <details class="card server-card" name="friheim-server">
+          <summary><span class="accent accent-swift"><span class="diamond diamond-accent" aria-hidden="true"></span>Swift</span></summary>
+          <p><strong>10x EXP · 5x drops · 3x cards.</strong> Fast and light, for those with less time. Planned, not open yet.</p>
+        </details>
+        <details class="card server-card" name="friheim-server">
+          <summary><span class="accent accent-storm"><span class="diamond diamond-accent" aria-hidden="true"></span>Storm</span></summary>
+          <p><strong>50x EXP · 10x drops · 5x cards.</strong> Intense, but still clean and free of pay-to-win. Planned, not open yet.</p>
+        </details>
       </div>
+      <script>
+        // Exclusive accordion fallback for browsers without details[name].
+        document.querySelectorAll('details[name="friheim-server"]').forEach(function (item) {
+          item.addEventListener('toggle', function () {
+            if (!item.open) return;
+            document.querySelectorAll('details[name="friheim-server"]').forEach(function (other) {
+              if (other !== item) other.open = false;
+            });
+          });
+        });
+      </script>
       <h2>How we treat your game</h2>
       <div class="grid">
         <article class="card"><h3>Authoritative server</h3><p>State, damage, items and economy live on the server. The client displays and asks; the server decides.</p></article>

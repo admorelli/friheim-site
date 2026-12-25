@@ -18,6 +18,16 @@ from urllib.parse import urlparse, unquote
 
 ROOT = Path(os.environ.get("FRIHEIM_SITE_ROOT", "/srv/friheim-site")).resolve()
 API = urlparse(os.environ.get("FRIHEIM_API_UPSTREAM", "http://api:8081"))
+# One site, three realms (Allan, 2026-12-25): /api/<realm>/* proxies to
+# that realm's API; legacy /api/* stays Pure (status/news islands).
+# Pure is the global account API (login/logout/me only there, one
+# friheim_panel cookie); Swift/Storm serve status/news only.
+# FRIHEIM_API_UPSTREAMS="pure=http://api-pure:8081,swift=...,storm=..."
+UPSTREAMS = {"pure": API}
+for _pair in os.environ.get("FRIHEIM_API_UPSTREAMS", "").split(","):
+    if "=" in _pair:
+        _k, _v = _pair.split("=", 1)
+        UPSTREAMS[_k.strip()] = urlparse(_v.strip())
 PORT = int(os.environ.get("FRIHEIM_SITE_PORT", "8080"))
 
 def _inline_script_hashes():
@@ -68,6 +78,29 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def _proxy_api(self):
+        # Resolve the realm prefix. There is one global account and
+        # one session cookie (friheim_panel, set by the Pure API):
+        # the cookie name is never rewritten per realm.
+        parsed = urlparse(self.path)
+        parts = parsed.path.split("/", 3)  # ['', 'api', realm?, rest?]
+        realm = parts[2] if len(parts) > 2 and parts[2] in UPSTREAMS else "pure"
+        upstream = UPSTREAMS[realm]
+        if len(parts) > 2 and parts[2] in UPSTREAMS:
+            rest = parts[3] if len(parts) > 3 else ""
+            forward = "/api/" + rest
+            if parsed.query:
+                forward += "?" + parsed.query
+        else:
+            forward = self.path
+        # Accounts exist only on Pure: never proxy auth/me to the
+        # Swift/Storm APIs, so no per-server sign-in can exist (or
+        # overwrite the single global session cookie) via this site.
+        rest_path = (parts[3] if len(parts) > 3 else "") if realm != "pure" else ""
+        if realm != "pure" and (rest_path == "me" or rest_path.startswith(("me/", "auth/"))):
+            body = b'{"error":"not_found","message":"Endpoint does not exist."}'
+            self._headers(404, "application/json", len(body), "no-store")
+            self.wfile.write(body)
+            return
         length = int(self.headers.get("content-length") or 0)
         if length > 16 * 1024:
             body = b'{"error":"too_large","message":"Request too large."}'
@@ -78,17 +111,29 @@ class Handler(BaseHTTPRequestHandler):
         headers = {
             k: v
             for k, v in self.headers.items()
-            if k.lower() in ("content-type", "accept", "cf-connecting-ip", "cookie", "x-friheim-panel", "user-agent")
+            if k.lower() in ("content-type", "accept", "cf-connecting-ip", "x-friheim-panel", "user-agent")
         }
+        # Forward only the single global session cookie, and only to
+        # Pure: stale per-realm cookies from the old model are dropped
+        # here, and Swift/Storm (status/news) never see the session.
+        if realm == "pure":
+            match = re.search(r"(?:^|;\s*)(friheim_panel=[^;]*)",
+                              self.headers.get("cookie") or "")
+            if match:
+                headers["cookie"] = match.group(1)
         headers["x-forwarded-for"] = self.client_address[0]
-        conn = http.client.HTTPConnection(API.hostname, API.port or 80, timeout=5)
+        conn = http.client.HTTPConnection(upstream.hostname, upstream.port or 80, timeout=5)
         try:
-            conn.request(self.command, self.path, body=payload, headers=headers)
+            conn.request(self.command, forward, body=payload, headers=headers)
             resp = conn.getresponse()
             body = resp.read()
-            # Panel session cookie must reach the browser (httpOnly,
-            # set by the API; the site never reads it).
-            cookies = [("set-cookie", v) for v in resp.headers.get_all("set-cookie") or []]
+            # The single panel session cookie must reach the browser
+            # unchanged (httpOnly, set by the Pure API; the site never
+            # reads it). Set-Cookie from Swift/Storm is dropped so a
+            # status/news upstream can never replace the session.
+            cookies = ([("set-cookie", v)
+                        for v in resp.headers.get_all("set-cookie") or []]
+                       if realm == "pure" else [])
             self._headers(
                 resp.status,
                 resp.getheader("content-type") or "application/json",
@@ -149,5 +194,5 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"friheim-site: listening on 0.0.0.0:{PORT}, api={API.geturl()}", flush=True)
+    print(f"friheim-site: listening on 0.0.0.0:{PORT}, upstreams=" + ",".join(f"{k}={v.geturl()}" for k, v in sorted(UPSTREAMS.items())), flush=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

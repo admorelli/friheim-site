@@ -46,9 +46,22 @@ podman run --rm -p 127.0.0.1:18770:8080 \
   localhost/friheim-site:dev
 ```
 
-Full local stack (site + API + throwaway test DB) lives in the
-umbrella repo compose file. Production target: Cloudflare Tunnel
-HTTPS in front of this container, API unpublished.
+Real local stack (site + panel + the three realm APIs, Allan
+2026-12-25): `docker-compose.web.yml` in the umbrella repo serves
+everything same-origin at <http://127.0.0.1:18780/> (panel at
+`/panel/`). There is one global Friheim account: a single "Sign in"
+in the header, login/logout/me only via `/api/pure/*` (the Pure API
+is the global account API) and one session cookie (`friheim_panel`,
+httpOnly, SameSite=Lax) that is never rewritten per realm. The
+panel's Pure/Swift/Storm tabs only choose whose characters to view
+(`GET /api/pure/me/characters?realm=<id>`, servers from
+`GET /api/pure/me/realms`); switching realm never signs out. The
+site proxies `/api/<realm>/*` to that realm's API over the dedicated
+`friheim-web` network — Swift/Storm serve status/news only, and the
+proxy refuses auth/me there and never forwards the session cookie
+to them. Databases are never on that network and publish no ports.
+Production target: HTTPS (custom domain) in front of this
+container, APIs unpublished, `FRIHEIM_COOKIE_SECURE=1`.
 
 ## Two build modes
 

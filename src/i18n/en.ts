@@ -17,7 +17,6 @@ export const en = {
     ["Rules", "/rules/"],
     ["FAQ", "/faq/"],
     ["Contact", "/contact/"],
-    ["Panel", "/panel/"],
   ] as const,
   navDevlog: [
     ["Devlog", "/"],
@@ -36,6 +35,13 @@ export const en = {
     aiNote: "Development is AI-assisted (Muse) and reviewed by the author; upstream contributions disclose it too.",
     wordmarkSuffix: "— development log",
     github: "GitHub",
+  },
+  account: {
+    signIn: "Sign in",
+    signOut: "Sign out",
+    panel: "Account panel",
+    signedInAs: "Signed in as",
+    unavailable: "Account service unavailable",
   },
   theme: {
     toLight: "Switch to light theme",

@@ -11,7 +11,7 @@ COPY src ./src
 COPY public ./public
 # Local container serves from the root and proxies /api/* same-origin;
 # the GitHub Pages build (default) uses the /friheim-site base instead.
-ENV FRIHEIM_SITE_URL=http://127.0.0.1:18770 FRIHEIM_BASE_PATH=/ \
+ENV FRIHEIM_SITE_URL=http://127.0.0.1:18780 FRIHEIM_BASE_PATH=/ \
     PUBLIC_FRIHEIM_API_BASE=
 RUN npm run build
 
@@ -24,7 +24,7 @@ COPY server.py /usr/local/bin/friheim-site
 COPY --from=build /build/dist /srv/friheim-site
 # Public assets may arrive 0640 from the shared tree; the runtime
 # user is nobody, so make the whole static root world-readable
-# (a 0640 favicon once broke the icon while HTML still served).
+# (a 0640 favicon once 500'd the icon while HTML still served).
 RUN chmod 755 /usr/local/bin/friheim-site && chmod -R a+rX /srv/friheim-site
 ENV FRIHEIM_SITE_ROOT=/srv/friheim-site FRIHEIM_SITE_PORT=8080 \
     FRIHEIM_API_UPSTREAM=http://api:8081

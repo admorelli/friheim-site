@@ -4,10 +4,11 @@ import Base from "../layouts/Base.astro";
 <Base title="Account panel" current="/panel/">
   <main id="content"><div class="wrap">
     <h1>Account panel</h1>
-    <p class="muted">One account for the game and the site. This panel is read-only in the closed-testers phase; registration is manual and online registration is not open yet.</p>
+    <p class="muted">One Friheim account for the game and the site, across Pure, Swift and Storm. This panel is read-only in the closed-testers phase; registration is manual and online registration is not open yet.</p>
 
     <section class="card" id="panel-login">
       <h2>Sign in</h2>
+      <p class="muted">One sign-in for every server. After signing in, choose Pure, Swift or Storm in the panel to see that server's characters — switching server never signs you out.</p>
       <form id="login-form">
         <label>Username <input name="username" autocomplete="username" required minlength="4" maxlength="23" /></label>
         <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
@@ -46,7 +47,12 @@ import Base from "../layouts/Base.astro";
         <button class="btn-secondary" id="logout" type="button">Sign out</button>
       </div>
       <div class="card">
-        <h2>Characters</h2>
+        <h2 id="characters-title">Characters</h2>
+        <div class="realm-tabs" role="group" aria-label="Server for characters">
+          <button class="realm-tab" type="button" data-realm-tab="pure" aria-pressed="true">Midgard Pure</button>
+          <button class="realm-tab" type="button" data-realm-tab="swift" aria-pressed="false">Midgard Swift</button>
+          <button class="realm-tab" type="button" data-realm-tab="storm" aria-pressed="false">Midgard Storm</button>
+        </div>
         <ul id="dash-characters"></ul>
       </div>
       <div class="card">
@@ -63,11 +69,36 @@ import Base from "../layouts/Base.astro";
   <script>
     const headers = { "content-type": "application/json", "x-friheim-panel": "1" };
     const $ = (id) => document.getElementById(id);
+    const REALMS = ["pure", "swift", "storm"];
+    // Realm is only a view preference for panel data (characters):
+    // one global sign-in, and switching realm never signs out and
+    // never calls an auth endpoint.
+    const realmParam = new URLSearchParams(location.search).get("realm");
+    let storedRealm = null;
+    try { storedRealm = localStorage.getItem("friheim-realm"); } catch {}
+    let realm = REALMS.includes(realmParam) ? realmParam
+      : (REALMS.includes(storedRealm) ? storedRealm : "pure");
+    document.querySelectorAll("[data-realm-tab]").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        if (tab.dataset.realmTab === realm) return;
+        realm = tab.dataset.realmTab;
+        try { localStorage.setItem("friheim-realm", realm); } catch {}
+        history.replaceState(null, "", "?realm=" + realm);
+        syncRealmTabs();
+        loadCharacters();
+      });
+    });
+    syncRealmTabs();
     const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     async function api(path, options = {}) {
       let res;
       try {
-        res = await fetch(path, { credentials: "same-origin", ...options });
+        // The global account API lives on Pure only: login, logout,
+        // me and account data always go to /api/pure/* with the
+        // single session cookie. Realm is only a query parameter
+        // for characters, never a different sign-in; the Swift and
+        // Storm APIs serve status/news, not accounts.
+        res = await fetch("/api/pure" + path.slice(4), { credentials: "same-origin", ...options });
       } catch {
         const err = new Error("Account service unavailable. Check your connection and try again.");
         err.status = 0;
@@ -84,25 +115,89 @@ import Base from "../layouts/Base.astro";
       }
       return body;
     }
+    function realmName(id) {
+      return id[0].toUpperCase() + id.slice(1);
+    }
+    function syncRealmTabs() {
+      document.querySelectorAll("[data-realm-tab]").forEach(function (tab) {
+        tab.setAttribute("aria-pressed", String(tab.dataset.realmTab === realm));
+      });
+    }
+    function applyRealms(body) {
+      // GET /api/pure/me/realms names the servers on this account;
+      // use it only to label the tabs. A missing/unavailable list
+      // (or a server absent from it) never blocks viewing or
+      // signing in: the characters endpoint decides per realm.
+      const list = Array.isArray(body) ? body
+        : (body && (body.realms || body.items)) || [];
+      list.forEach(function (entry) {
+        const id = typeof entry === "string" ? entry
+          : entry && (entry.id || entry.realm);
+        if (!REALMS.includes(id)) return;
+        const tab = document.querySelector('[data-realm-tab="' + id + '"]');
+        if (!tab) return;
+        let label = (entry && entry.name) || ("Midgard " + realmName(id));
+        const count = entry && (typeof entry.characterCount === "number"
+          ? entry.characterCount
+          : (typeof entry.characters === "number" ? entry.characters : null));
+        if (count !== null) label += " (" + count + ")";
+        tab.textContent = label;
+      });
+    }
+    async function loadCharacters() {
+      const selected = realm;
+      $("characters-title").textContent =
+        "Characters — Midgard " + realmName(selected);
+      $("dash-characters").innerHTML = "<li>Loading…</li>";
+      try {
+        const body = await api(
+          "/api/me/characters?realm=" + encodeURIComponent(selected));
+        if (selected !== realm) return; // a newer tab switch won
+        const characters = body.characters || body.items || [];
+        $("dash-characters").innerHTML = characters.length
+          ? characters.map((c) =>
+              `<li><strong>${esc(c.name)}</strong> — base ${c.baseLevel} / job ${c.jobLevel}, ${esc(c.map)}${c.online ? " (online)" : ""}</li>`).join("")
+          : "<li>No characters yet on Midgard " + realmName(selected) + ".</li>";
+      } catch (e) {
+        if (selected !== realm) return;
+        if (e.status === 401) {
+          $("panel-dashboard").hidden = true;
+          $("panel-login").hidden = false;
+          const err = $("login-error");
+          err.textContent = "Your session expired. Sign in again.";
+          err.hidden = false;
+          return;
+        }
+        $("dash-characters").innerHTML =
+          "<li>Could not load characters for Midgard " + realmName(selected) +
+          ". Your sign-in is unchanged — try again in a little while.</li>";
+      }
+    }
     async function loadDashboard() {
       const me = await api("/api/me");
-      const [chars, credits, sessions] = await Promise.all([
-        api("/api/me/characters"), api("/api/me/credits"), api("/api/me/sessions"),
-      ]);
       $("panel-login").hidden = true;
       $("panel-dashboard").hidden = false;
       $("dash-title").textContent = `Welcome, ${me.username}`;
       $("dash-account").textContent =
         `${me.email || "no email on file"} · ${me.loginCount} game logins · last login ${me.lastLogin || "—"}`;
-      const a = credits.allowance;
-      $("dash-allowance").textContent =
-        `Weekly allowance earned in game: manuals ${a.manualsUsed}/${a.manualsPerWeek}, gums ${a.gumsUsed}/${a.gumsPerWeek}. Credits are not open yet.`;
-      $("dash-characters").innerHTML = chars.characters.length
-        ? chars.characters.map((c) =>
-            `<li><strong>${esc(c.name)}</strong> — base ${c.baseLevel} / job ${c.jobLevel}, ${esc(c.map)}${c.online ? " (online)" : ""}</li>`).join("")
-        : "<li>No characters yet.</li>";
-      $("dash-sessions").innerHTML = sessions.sessions.map((s) =>
-        `<li>${s.current ? "This session" : "Session"} · ${esc(s.ip || "local")} · expires ${esc(s.expiresAt)}</li>`).join("");
+      const [credits, sessions] = await Promise.all([
+        api("/api/me/credits").catch(() => null),
+        api("/api/me/sessions").catch(() => null),
+        api("/api/me/realms").then(applyRealms).catch(() => {}),
+        loadCharacters(),
+      ]);
+      if (credits && credits.allowance) {
+        const a = credits.allowance;
+        $("dash-allowance").textContent =
+          `Weekly allowance earned in game: manuals ${a.manualsUsed}/${a.manualsPerWeek}, gums ${a.gumsUsed}/${a.gumsPerWeek}. Credits are not open yet.`;
+      } else {
+        $("dash-allowance").textContent = "Weekly allowance unavailable right now.";
+      }
+      const sessionList = sessions && sessions.sessions;
+      $("dash-sessions").innerHTML = Array.isArray(sessionList)
+        ? sessionList.map((s) =>
+            `<li>${s.current ? "This session" : "Session"} · ${esc(s.ip || "local")} · expires ${esc(s.expiresAt)}</li>`).join("")
+        : "<li>Sessions unavailable right now.</li>";
       api("/api/ah/listings").catch((e) => { $("dash-ah").textContent = e.message; });
     }
     $("login-form").addEventListener("submit", async (event) => {
