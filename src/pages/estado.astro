@@ -2,12 +2,12 @@
 import Base from "../layouts/Base.astro";
 import StatusBadge from "../components/StatusBadge.astro";
 ---
-<Base title="Estado do servidor" current="/estado/">
-  <main id="conteudo"><div class="wrap">
-    <h1>Estado do servidor</h1>
+<Base title="Server status" current="/estado/">
+  <main id="content"><div class="wrap">
+    <h1>Server status</h1>
     <StatusBadge detailed />
-    <h2>Como este estado é obtido</h2>
-    <p>Esta página fala apenas com a <strong>API intermédia Friheim</strong>. A API verifica login, personagem e mapa e, quando configurada, conta jogadores online com um utilizador de base de dados só de leitura. O site e o teu browser nunca falam com a base de dados nem recebem credenciais.</p>
-    <p class="muted">Se a API estiver em baixo, esta página diz isso mesmo — nunca inventa números nem mostra um estado falso.</p>
+    <h2>How this status is obtained</h2>
+    <p>This page talks only to the <strong>Friheim intermediate API</strong>. The API checks login, character and map servers and, when configured, counts players online with a read-only database user. The site and your browser never talk to the database or receive credentials.</p>
+    <p class="muted">If the API is down, this page says so — it never invents numbers or shows a fake status.</p>
   </div></main>
 </Base>

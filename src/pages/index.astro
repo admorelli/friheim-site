@@ -3,36 +3,39 @@ import Base from "../layouts/Base.astro";
 import StatusBadge from "../components/StatusBadge.astro";
 import { withBase } from "../lib/paths";
 ---
-<Base title="Início" current="/">
+<Base title="Home" current="/">
   <section class="hero">
     <div class="wrap">
       <StatusBadge />
-      <h1>A casa livre de Midgard.</h1>
-      <p class="lead">Servidor Renewal próximo do kRO, <strong>free e sem pay-to-win</strong>. Progressão ganha-se a jogar; dinheiro real nunca compra poder. O primeiro servidor é <strong>Midgard Pure</strong>, ritmo vanilla 1–5x.</p>
+      <h1>The free home of Midgard.</h1>
+      <p class="lead">A Renewal server close to kRO, <strong>free and with no pay-to-win</strong>. Progression is earned by playing; real money never buys power. The first server is <strong>Midgard Pure</strong>, at a vanilla 1–5x pace.</p>
       <div class="actions">
-        <a class="btn-play" href={withBase("/como-jogar/")}>Jogar</a>
-        <a class="btn-secondary" href={withBase("/regras/")}>Como funciona sem pay-to-win</a>
+        <a class="btn-play" href={withBase("/como-jogar/")} aria-label="Play Friheim — how to play">
+          <svg class="play-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+          Play
+        </a>
+        <a class="btn-secondary" href={withBase("/regras/")}>How no pay-to-win works</a>
       </div>
-      <p class="note" style="margin-top:16px">Fase atual: testers fechados, por convite. O registo online ainda não está aberto.</p>
+      <p class="note" style="margin-top:16px">Current phase: closed testers, by invitation. Online registration is not open yet.</p>
     </div>
   </section>
-  <main id="conteudo">
+  <main id="content">
     <div class="wrap">
-      <h2>Uma família, três ritmos</h2>
+      <h2>One family, three paces</h2>
       <div class="grid">
-        <article class="card"><h3><span class="accent accent-pure">◆ Pure</span> · 1–5x</h3><p>O original, calmo e fiel. É o Midgard Pure, o servidor que está a correr agora.</p></article>
-        <article class="card"><h3><span class="accent accent-swift">◆ Swift</span> · 6–20x</h3><p>Rápido e leve, para quem tem menos tempo. Planeado, ainda não aberto.</p></article>
-        <article class="card"><h3><span class="accent accent-storm">◆ Storm</span> · 50–100x</h3><p>Intenso, mas ainda limpo e sem pay-to-win. Planeado, ainda não aberto.</p></article>
+        <article class="card"><h3><span class="accent accent-pure"><span class="diamond diamond-accent" aria-hidden="true"></span>Pure</span> · 1–5x</h3><p>The original, calm and faithful. This is Midgard Pure, the server running now.</p></article>
+        <article class="card"><h3><span class="accent accent-swift"><span class="diamond diamond-accent" aria-hidden="true"></span>Swift</span> · 6–20x</h3><p>Fast and light, for those with less time. Planned, not open yet.</p></article>
+        <article class="card"><h3><span class="accent accent-storm"><span class="diamond diamond-accent" aria-hidden="true"></span>Storm</span> · 50–100x</h3><p>Intense, but still clean and free of pay-to-win. Planned, not open yet.</p></article>
       </div>
-      <h2>Como tratamos o teu jogo</h2>
+      <h2>How we treat your game</h2>
       <div class="grid">
-        <article class="card"><h3>Servidor autoritativo</h3><p>Estado, dano, itens e economia vivem no servidor. O cliente mostra e pede; quem decide é o servidor.</p></article>
-        <article class="card"><h3>Leilões em vez de alt vending</h3><p>Auction House própria substitui lojas de personagens alternativas: montra por conta, vendas e ordens de compra offline.</p></article>
-        <article class="card"><h3>Anti-abuso suave</h3><p>Avisos claros primeiro, sanções temporárias progressivas, ban permanente só por abuso repetido. Sem letras pequenas.</p></article>
+        <article class="card"><h3>Authoritative server</h3><p>State, damage, items and economy live on the server. The client displays and asks; the server decides.</p></article>
+        <article class="card"><h3>Auctions instead of alt vending</h3><p>Our own Auction House replaces alt-character shops: account-wide showcase, offline sales and buy orders.</p></article>
+        <article class="card"><h3>Gentle anti-abuse</h3><p>Clear warnings first, progressive temporary sanctions, permanent ban only for repeated abuse. No fine print.</p></article>
       </div>
-      <h2>Últimas notícias</h2>
-      <div data-news aria-live="polite"><p class="muted">A carregar notícias…</p></div>
-      <p><a href={withBase("/noticias/")}>Todas as notícias</a></p>
+      <h2>Latest news</h2>
+      <div data-news aria-live="polite"><p class="muted">Loading news…</p></div>
+      <p><a href={withBase("/noticias/")}>All news</a></p>
     </div>
   </main>
   <script>
@@ -49,13 +52,13 @@ import { withBase } from "../lib/paths";
         <article class="news-item">
           <div class="news-meta"><span class="badge teal">${i.tag}</span><time>${i.date}</time></div>
           <h3></h3><p></p>
-        </article>`).join("") || '<p class="muted">Sem notícias por agora.</p>';
+        </article>`).join("") || '<p class="muted">No news for now.</p>';
       box!.querySelectorAll(".news-item").forEach((el, idx) => {
         el.querySelector("h3")!.textContent = data.items[idx].title;
         el.querySelector("p")!.textContent = data.items[idx].body;
       });
     } catch {
-      box!.innerHTML = '<p class="muted">Notícias indisponíveis neste momento.</p>';
+      box!.innerHTML = '<p class="muted">News unavailable right now.</p>';
     }
   </script>
 </Base>

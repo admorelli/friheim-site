@@ -1,11 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
 ---
-<Base title="Notícias" current="/noticias/">
-  <main id="conteudo"><div class="wrap">
-    <h1>Notícias e changelog</h1>
-    <p class="muted">O que mudou, com datas e números exatos. Sem superlativos.</p>
-    <div data-news aria-live="polite"><p class="muted">A carregar notícias…</p></div>
+<Base title="News" current="/noticias/">
+  <main id="content"><div class="wrap">
+    <h1>News and changelog</h1>
+    <p class="muted">What changed, with exact dates and numbers. No superlatives.</p>
+    <div data-news aria-live="polite"><p class="muted">Loading news…</p></div>
   </div></main>
   <script>
     import type { NewsResponse } from "../lib/types";
@@ -21,13 +21,13 @@ import Base from "../layouts/Base.astro";
         <article class="news-item">
           <div class="news-meta"><span class="badge teal">${i.tag}</span><time>${i.date}</time></div>
           <h3></h3><p></p>
-        </article>`).join("") || '<p class="muted">Sem notícias por agora.</p>';
+        </article>`).join("") || '<p class="muted">No news for now.</p>';
       box!.querySelectorAll(".news-item").forEach((el, idx) => {
         el.querySelector("h3")!.textContent = data.items[idx].title;
         el.querySelector("p")!.textContent = data.items[idx].body;
       });
     } catch {
-      box!.innerHTML = '<p class="muted">Notícias indisponíveis neste momento. Tenta outra vez daqui a pouco.</p>';
+      box!.innerHTML = '<p class="muted">News unavailable right now. Try again in a little while.</p>';
     }
   </script>
 </Base>

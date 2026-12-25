@@ -2,19 +2,19 @@
 import "../styles/site.css";
 import { withBase } from "../lib/paths";
 interface Props { title: string; description?: string; current?: string }
-const { title, description = "Friheim — Midgard Pure. Servidor Renewal free, sem pay-to-win. Pure 1–5x, Swift 6–20x, Storm 50–100x.", current = "" } = Astro.props;
+const { title, description = "Friheim — Midgard Pure. Free Renewal server, no pay-to-win. Pure 1–5x, Swift 6–20x, Storm 50–100x.", current = "" } = Astro.props;
 const nav = [
-  ["Início", "/"],
-  ["Como jogar", "/como-jogar/"],
-  ["Estado", "/estado/"],
-  ["Notícias", "/noticias/"],
-  ["Regras", "/regras/"],
+  ["Home", "/"],
+  ["How to play", "/como-jogar/"],
+  ["Status", "/estado/"],
+  ["News", "/noticias/"],
+  ["Rules", "/regras/"],
   ["FAQ", "/faq/"],
-  ["Contacto", "/contacto/"],
+  ["Contact", "/contacto/"],
 ];
 ---
 <!doctype html>
-<html lang="pt-PT">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -23,11 +23,11 @@ const nav = [
     <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
   </head>
   <body>
-    <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+    <a class="skip" href="#content">Skip to content</a>
     <header class="site">
       <div class="wrap">
-        <a class="wordmark" href={withBase("/")}>Friheim<span class="diamond" aria-hidden="true">◆</span> <span class="server">— Midgard Pure</span></a>
-        <nav class="main" aria-label="Principal">
+        <a class="wordmark" href={withBase("/")}>Friheim<span class="diamond" aria-hidden="true"></span> <span class="server">— Midgard Pure</span></a>
+        <nav class="main" aria-label="Main">
           {nav.map(([label, href]) => (
             <a href={withBase(href)} aria-current={current === href ? "page" : undefined}>{label}</a>
           ))}
@@ -37,8 +37,8 @@ const nav = [
     <slot />
     <footer class="site">
       <div class="wrap">
-        <span>Friheim◆ — free, sem pay-to-win. Progressão ganha-se a jogar.</span>
-        <span>Projeto de fãs, sem afiliação com a Gravity. Dados oficiais do jogo são trazidos pelo jogador, nunca redistribuídos aqui.</span>
+        <span>Friheim<span class="diamond" aria-hidden="true"></span> — free, no pay-to-win. Progression is earned by playing.</span>
+        <span>Fan project, not affiliated with Gravity. Official game data is brought by the player, never redistributed here.</span>
       </div>
     </footer>
   </body>

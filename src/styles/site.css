@@ -40,7 +40,14 @@ header.site .wrap {
   font-weight: 800; font-size: 24px; letter-spacing: -0.02em;
   color: var(--friheim-text); text-decoration: none;
 }
-.wordmark .diamond { color: var(--friheim-gold-500); }
+/* Diamond mark drawn in CSS, never a font glyph (tofu risk). */
+.diamond {
+  display: inline-block; width: 0.52em; height: 0.52em;
+  margin: 0 0.18em; vertical-align: baseline;
+  background: var(--friheim-gold-500);
+  transform: rotate(45deg) translateY(-0.04em);
+}
+.diamond-accent { background: currentColor; margin-left: 0; margin-right: 0.38em; }
 .wordmark .server { font-weight: 600; color: var(--friheim-text-muted); font-size: 16px; }
 nav.main { display: flex; gap: 20px; flex-wrap: wrap; margin-left: auto; }
 nav.main a {
@@ -75,13 +82,15 @@ nav.main a:hover, nav.main a[aria-current="page"] { color: var(--friheim-text); 
 .badge.offline .dot { background: var(--friheim-error); }
 
 .btn-play {
-  display: inline-flex; align-items: center; justify-content: center;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 52px; padding: 0 32px; border-radius: var(--friheim-radius-btn);
   background: var(--friheim-gold-500); color: var(--friheim-navy-950);
   font-weight: 700; font-size: 17px; text-decoration: none;
   transition: background var(--friheim-transition);
 }
 .btn-play:hover { background: var(--friheim-gold-400); }
+/* Inline SVG play triangle: no font glyph, no third-party asset. */
+.btn-play .play-icon { flex: none; display: block; }
 .btn-secondary {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 52px; padding: 0 24px; border-radius: var(--friheim-radius-btn);
