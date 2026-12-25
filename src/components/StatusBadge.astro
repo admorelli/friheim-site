@@ -18,11 +18,14 @@ const { detailed = false } = Astro.props;
 )}
 <script>
   import type { ServerStatus } from "../lib/types";
+  import { apiUrl } from "../lib/api";
   document.querySelectorAll<HTMLElement>("[data-status]").forEach(async (root) => {
     const text = root.querySelector("[data-status-text]");
     const badge = root.querySelector(".badge");
     try {
-      const res = await fetch("/api/status", { headers: { accept: "application/json" } });
+      const url = apiUrl("/api/status");
+      if (!url) throw new Error("no public API");
+      const res = await fetch(url, { headers: { accept: "application/json" } });
       if (!res.ok) throw new Error(String(res.status));
       const s = (await res.json()) as ServerStatus;
       badge?.classList.add(s.online ? "online" : "offline");

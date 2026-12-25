@@ -1,5 +1,6 @@
 ---
 import "../styles/site.css";
+import { withBase } from "../lib/paths";
 interface Props { title: string; description?: string; current?: string }
 const { title, description = "Friheim — Midgard Pure. Servidor Renewal free, sem pay-to-win. Pure 1–5x, Swift 6–20x, Storm 50–100x.", current = "" } = Astro.props;
 const nav = [
@@ -19,16 +20,16 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · Friheim — Midgard Pure</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
   </head>
   <body>
     <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
     <header class="site">
       <div class="wrap">
-        <a class="wordmark" href="/">Friheim<span class="diamond" aria-hidden="true">◆</span> <span class="server">— Midgard Pure</span></a>
+        <a class="wordmark" href={withBase("/")}>Friheim<span class="diamond" aria-hidden="true">◆</span> <span class="server">— Midgard Pure</span></a>
         <nav class="main" aria-label="Principal">
           {nav.map(([label, href]) => (
-            <a href={href} aria-current={current === href ? "page" : undefined}>{label}</a>
+            <a href={withBase(href)} aria-current={current === href ? "page" : undefined}>{label}</a>
           ))}
         </nav>
       </div>

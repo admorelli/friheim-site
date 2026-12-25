@@ -9,6 +9,10 @@ RUN npm ci --no-audit --no-fund
 COPY astro.config.mjs ./
 COPY src ./src
 COPY public ./public
+# Local container serves from the root and proxies /api/* same-origin;
+# the GitHub Pages build (default) uses the /friheim-site base instead.
+ENV FRIHEIM_SITE_URL=http://127.0.0.1:18770 FRIHEIM_BASE_PATH=/ \
+    PUBLIC_FRIHEIM_API_BASE=
 RUN npm run build
 
 FROM docker.io/library/ubuntu:22.04

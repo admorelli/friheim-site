@@ -14,7 +14,12 @@ browser -> this site (Astro static + /api proxy) -> friheim-api -> MariaDB
 - **The site never talks to the database.** No DB credentials, no DB
   network, no DB ports. Dynamic data comes only from the intermediate
   API ([admorelli/friheim-api](https://github.com/admorelli/friheim-api),
-  ASP.NET Core C#), proxied same-origin under `/api/*`.
+  ASP.NET Core C#): proxied same-origin under `/api/*` in the local
+  container, or via the public build-time `PUBLIC_FRIHEIM_API_BASE`
+  when a public API exists. With no public API (`none`, the GitHub
+  Pages default today) status/news show an honest "indisponível"
+  fallback — never invented numbers. Registration stays manual until
+  a public API is hardened (captcha/email, separate write user).
 - **Identity:** navy/teal/gold per the Friheim visual identity;
   executable tokens in `src/styles/tokens.css` (canonical copy from
   `friheim-assets/brand/tokens.css` — import, do not copy hex by hand).
@@ -40,5 +45,29 @@ podman run --rm -p 127.0.0.1:18770:8080 \
 Full local stack (site + API + throwaway test DB) lives in the
 umbrella repo compose file. Production target: Cloudflare Tunnel
 HTTPS in front of this container, API unpublished.
+
+## GitHub Pages
+
+The static site can live on GitHub Pages as a project site:
+<https://admorelli.github.io/friheim-site/> (base path
+`/friheim-site`, set in `astro.config.mjs`; internal links go through
+`withBase()` in `src/lib/paths.ts`).
+
+`.github/workflows/pages.yml` builds from `main` and deploys with
+minimum permissions and no secrets. **One-time owner step:** repo
+Settings → Pages → Build and deployment → Source: **GitHub Actions**,
+then re-run the workflow. Until Pages is enabled the deploy step
+fails and nothing is published.
+
+Limits: Pages serves this static site only — never the API, the
+database, patch downloads or Gravity game data. This repo is public.
+
+Custom domain later, no code change: add the domain in Settings →
+Pages (DNS `CNAME` to `admorelli.github.io`, HTTPS enforced there)
+and set repo variables `FRIHEIM_SITE_URL=https://<domain>`,
+`FRIHEIM_BASE_PATH=/`. When a public API exists, set repo variable
+`PUBLIC_FRIHEIM_API_BASE=https://api.<domain>` and restrict the API's
+CORS (`FRIHEIM_CORS_ORIGINS`) to the site origin only
+(`https://admorelli.github.io` today — origin has no path).
 
 Prepared with AI assistance (Muse) and reviewed by the author.

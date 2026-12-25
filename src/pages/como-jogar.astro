@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import StatusBadge from "../components/StatusBadge.astro";
+import { withBase } from "../lib/paths";
 ---
 <Base title="Como jogar" current="/como-jogar/">
   <main id="conteudo"><div class="wrap">
@@ -21,6 +22,6 @@ import StatusBadge from "../components/StatusBadge.astro";
       <li>Cliente próprio leve, pensado também para Linux.</li>
       <li>Ligação estável importa mais que largura de banda depois da instalação.</li>
     </ul>
-    <p class="note">Sem convite ainda? Vê o <a href="/estado/">estado do servidor</a> e as <a href="/noticias/">notícias</a> — a abertura de vagas é anunciada aí, sem urgência fabricada.</p>
+    <p class="note">Sem convite ainda? Vê o <a href={withBase("/estado/")}>estado do servidor</a> e as <a href={withBase("/noticias/")}>notícias</a> — a abertura de vagas é anunciada aí, sem urgência fabricada.</p>
   </div></main>
 </Base>

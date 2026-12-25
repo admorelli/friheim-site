@@ -1,0 +1,55 @@
+name: Deploy site to GitHub Pages
+
+# Static site only. This workflow never deploys the API, the database,
+# patch downloads or game data. Pages must be enabled once by the repo
+# owner (Settings -> Pages -> Source: GitHub Actions); until then the
+# deploy step fails and nothing is published.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+        env:
+          # Project site today; set repo variables for a custom domain:
+          # FRIHEIM_SITE_URL=https://<domain>, FRIHEIM_BASE_PATH=/
+          FRIHEIM_SITE_URL: ${{ vars.FRIHEIM_SITE_URL || 'https://admorelli.github.io' }}
+          FRIHEIM_BASE_PATH: ${{ vars.FRIHEIM_BASE_PATH || '/friheim-site' }}
+          # Public API base (not a secret). Unset = "none": status/news
+          # show the honest unavailable fallback. When a public API
+          # exists, set e.g. https://api.<domain> and restrict its CORS
+          # to this site's origin only.
+          PUBLIC_FRIHEIM_API_BASE: ${{ vars.PUBLIC_FRIHEIM_API_BASE || 'none' }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
