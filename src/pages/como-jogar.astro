@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import StatusBadge from "../components/StatusBadge.astro";
+---
+<Base title="Como jogar" current="/como-jogar/">
+  <main id="conteudo"><div class="wrap">
+    <h1>Como jogar</h1>
+    <StatusBadge />
+    <p style="margin-top:20px">Nesta fase o Friheim está em <strong>testers fechados, por convite</strong>. Se já tens convite e conta, o caminho é curto:</p>
+    <ol class="steps">
+      <li><strong>Instala o launcher Friheim</strong> (Flatpak no Linux; AppImage, zip Windows e dmg macOS a caminho). É só o launcher — pequeno, sem dados do jogo lá dentro.</li>
+      <li><strong>Abre o launcher.</strong> Ele verifica o manifesto assinado do patch server e descarrega sozinho o cliente e o que faltar, com progresso visível. Não há botão Setup para gerires.</li>
+      <li><strong>Dados oficiais:</strong> o launcher guia o download dos dados do jogo a partir da fonte oficial/arquivada e verifica tamanho e hash. Nós nunca redistribuímos esses ficheiros.</li>
+      <li><strong>Clica Jogar</strong> quando o botão dourado ativar e entra com a conta que te foi criada.</li>
+    </ol>
+    <h2>Registo</h2>
+    <p>O registo online ainda não está aberto. Nesta fase as contas são criadas manualmente pela equipa, sem GM para testers. Quando o registo abrir, será aqui, com verificação — nunca por email a pedir dados sensíveis.</p>
+    <h2>Requisitos honestos</h2>
+    <ul>
+      <li>Download inicial dos dados oficiais: cerca de <span class="num">4,6 GB</span>, uma vez.</li>
+      <li>Cliente próprio leve, pensado também para Linux.</li>
+      <li>Ligação estável importa mais que largura de banda depois da instalação.</li>
+    </ul>
+    <p class="note">Sem convite ainda? Vê o <a href="/estado/">estado do servidor</a> e as <a href="/noticias/">notícias</a> — a abertura de vagas é anunciada aí, sem urgência fabricada.</p>
+  </div></main>
+</Base>

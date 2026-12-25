@@ -1,0 +1,49 @@
+---
+/** Live status island: the only JS on most pages. Talks to /api/*
+ * (proxied to the intermediate API). Never to the database. */
+interface Props { detailed?: boolean }
+const { detailed = false } = Astro.props;
+---
+<div class="badges" data-status data-detailed={detailed ? "1" : undefined} aria-live="polite">
+  <span class="badge"><span class="dot" aria-hidden="true"></span><span data-status-text>A verificar estado…</span></span>
+  <span class="badge teal">Pure · 1–5x</span>
+</div>
+{detailed && (
+  <div class="card status-card" style="margin-top:20px">
+    <div><div class="label">Servidor</div><div class="big" data-status-server>—</div></div>
+    <div><div class="label">Jogadores online</div><div class="big num" data-status-players>—</div></div>
+    <div><div class="label">Versão</div><div class="big mono" data-status-pin>—</div></div>
+    <p class="note" data-status-note style="flex-basis:100%;margin:0"></p>
+  </div>
+)}
+<script>
+  import type { ServerStatus } from "../lib/types";
+  document.querySelectorAll<HTMLElement>("[data-status]").forEach(async (root) => {
+    const text = root.querySelector("[data-status-text]");
+    const badge = root.querySelector(".badge");
+    try {
+      const res = await fetch("/api/status", { headers: { accept: "application/json" } });
+      if (!res.ok) throw new Error(String(res.status));
+      const s = (await res.json()) as ServerStatus;
+      badge?.classList.add(s.online ? "online" : "offline");
+      if (text) text.textContent = s.online
+        ? `Online${s.playersOnline !== null ? ` · ${s.playersOnline} a jogar` : ""}`
+        : "Offline / manutenção";
+      const set = (sel: string, v: string) => {
+        const el = document.querySelector(sel);
+        if (el) el.textContent = v;
+      };
+      set("[data-status-server]", s.online ? "Online" : "Offline");
+      set("[data-status-players]", s.playersOnline === null ? "—" : String(s.playersOnline));
+      set("[data-status-pin]", s.packetver);
+      set("[data-status-note]", s.online
+        ? `${s.server} · dados ${s.dataPin} · verificado agora via API Friheim.`
+        : "O servidor não está a responder. Se persistir, vê as notícias ou fala connosco.");
+    } catch {
+      badge?.classList.add("offline");
+      if (text) text.textContent = "Estado indisponível";
+      const note = document.querySelector("[data-status-note]");
+      if (note) note.textContent = "Não conseguimos falar com a API de estado. O jogo pode estar bem — tenta outra vez daqui a pouco.";
+    }
+  });
+</script>

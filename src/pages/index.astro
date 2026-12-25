@@ -1,0 +1,57 @@
+---
+import Base from "../layouts/Base.astro";
+import StatusBadge from "../components/StatusBadge.astro";
+---
+<Base title="Início" current="/">
+  <section class="hero">
+    <div class="wrap">
+      <StatusBadge />
+      <h1>A casa livre de Midgard.</h1>
+      <p class="lead">Servidor Renewal próximo do kRO, <strong>free e sem pay-to-win</strong>. Progressão ganha-se a jogar; dinheiro real nunca compra poder. O primeiro servidor é <strong>Midgard Pure</strong>, ritmo vanilla 1–5x.</p>
+      <div class="actions">
+        <a class="btn-play" href="/como-jogar/">Jogar</a>
+        <a class="btn-secondary" href="/regras/">Como funciona sem pay-to-win</a>
+      </div>
+      <p class="note" style="margin-top:16px">Fase atual: testers fechados, por convite. O registo online ainda não está aberto.</p>
+    </div>
+  </section>
+  <main id="conteudo">
+    <div class="wrap">
+      <h2>Uma família, três ritmos</h2>
+      <div class="grid">
+        <article class="card"><h3><span class="accent accent-pure">◆ Pure</span> · 1–5x</h3><p>O original, calmo e fiel. É o Midgard Pure, o servidor que está a correr agora.</p></article>
+        <article class="card"><h3><span class="accent accent-swift">◆ Swift</span> · 6–20x</h3><p>Rápido e leve, para quem tem menos tempo. Planeado, ainda não aberto.</p></article>
+        <article class="card"><h3><span class="accent accent-storm">◆ Storm</span> · 50–100x</h3><p>Intenso, mas ainda limpo e sem pay-to-win. Planeado, ainda não aberto.</p></article>
+      </div>
+      <h2>Como tratamos o teu jogo</h2>
+      <div class="grid">
+        <article class="card"><h3>Servidor autoritativo</h3><p>Estado, dano, itens e economia vivem no servidor. O cliente mostra e pede; quem decide é o servidor.</p></article>
+        <article class="card"><h3>Leilões em vez de alt vending</h3><p>Auction House própria substitui lojas de personagens alternativas: montra por conta, vendas e ordens de compra offline.</p></article>
+        <article class="card"><h3>Anti-abuso suave</h3><p>Avisos claros primeiro, sanções temporárias progressivas, ban permanente só por abuso repetido. Sem letras pequenas.</p></article>
+      </div>
+      <h2>Últimas notícias</h2>
+      <div data-news aria-live="polite"><p class="muted">A carregar notícias…</p></div>
+      <p><a href="/noticias/">Todas as notícias</a></p>
+    </div>
+  </main>
+  <script>
+    import type { NewsResponse } from "../lib/types";
+    const box = document.querySelector("[data-news]");
+    try {
+      const res = await fetch("/api/news");
+      if (!res.ok) throw new Error(String(res.status));
+      const data = (await res.json()) as NewsResponse;
+      box!.innerHTML = data.items.slice(0, 3).map((i) => `
+        <article class="news-item">
+          <div class="news-meta"><span class="badge teal">${i.tag}</span><time>${i.date}</time></div>
+          <h3></h3><p></p>
+        </article>`).join("") || '<p class="muted">Sem notícias por agora.</p>';
+      box!.querySelectorAll(".news-item").forEach((el, idx) => {
+        el.querySelector("h3")!.textContent = data.items[idx].title;
+        el.querySelector("p")!.textContent = data.items[idx].body;
+      });
+    } catch {
+      box!.innerHTML = '<p class="muted">Notícias indisponíveis neste momento.</p>';
+    }
+  </script>
+</Base>

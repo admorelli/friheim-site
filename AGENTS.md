@@ -1,0 +1,31 @@
+# Friheim Site — agent guide
+
+Astro static website for Friheim — Midgard Pure. Presentation only:
+pages, identity tokens, and a tiny JS island for live status/news.
+
+## Hard boundaries
+
+- **Never talk to the database.** No DB credentials, drivers, ports or
+  network in this repo/container. Dynamic data only via `/api/*`,
+  proxied to `admorelli/friheim-api`.
+- No Node in production: Astro builds static HTML/CSS/JS; the runtime
+  container serves files and proxies `/api/*`. Node/TypeScript exist
+  at build time only (Allan, 2026-12-25: Astro acceptable, no Node/TS
+  services).
+- Visual identity is normative: import `src/styles/tokens.css`, never
+  copy hex by hand; Play gold unique, progress teal with numbers,
+  badges for rhythm/state, AA contrast, no Gravity art.
+- Content is ours: no official sprites/maps/screenshots, no fake
+  counters, no superlatives, no placeholder text in production pages.
+
+## Project-wide rules
+
+- Friheim is free, no pay-to-win; the game server is authoritative.
+- Layers: Presentation -> BLL -> DML, dependencies only downwards.
+  YAGNI: smallest diff that proves the need, no speculative abstraction.
+- No secrets, credentials, `.env` or private keys in git. No Gravity
+  game data (GRF/System/BGM/sprites/tables) in any Friheim repo.
+- Version locking lives in the umbrella repo `admorelli/friheim`
+  (`versions.lock.json`); do not invent local version schemes.
+- Small commits in English. AI-assisted work is disclosed as such.
+- Do not push unless explicitly asked.

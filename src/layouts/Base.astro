@@ -1,0 +1,44 @@
+---
+import "../styles/site.css";
+interface Props { title: string; description?: string; current?: string }
+const { title, description = "Friheim — Midgard Pure. Servidor Renewal free, sem pay-to-win. Pure 1–5x, Swift 6–20x, Storm 50–100x.", current = "" } = Astro.props;
+const nav = [
+  ["Início", "/"],
+  ["Como jogar", "/como-jogar/"],
+  ["Estado", "/estado/"],
+  ["Notícias", "/noticias/"],
+  ["Regras", "/regras/"],
+  ["FAQ", "/faq/"],
+  ["Contacto", "/contacto/"],
+];
+---
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Friheim — Midgard Pure</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+    <header class="site">
+      <div class="wrap">
+        <a class="wordmark" href="/">Friheim<span class="diamond" aria-hidden="true">◆</span> <span class="server">— Midgard Pure</span></a>
+        <nav class="main" aria-label="Principal">
+          {nav.map(([label, href]) => (
+            <a href={href} aria-current={current === href ? "page" : undefined}>{label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <footer class="site">
+      <div class="wrap">
+        <span>Friheim◆ — free, sem pay-to-win. Progressão ganha-se a jogar.</span>
+        <span>Projeto de fãs, sem afiliação com a Gravity. Dados oficiais do jogo são trazidos pelo jogador, nunca redistribuídos aqui.</span>
+      </div>
+    </footer>
+  </body>
+</html>
