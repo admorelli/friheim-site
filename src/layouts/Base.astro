@@ -30,13 +30,17 @@ const navItems = isDevlog ? en.navDevlog : en.nav;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · Friheim — Midgard Pure</title>
     <meta name="description" content={description} />
-    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+    <link rel="icon" href={withBase("/favicon-light-32.png")} sizes="32x32" type="image/png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href={withBase("/favicon-32.png")} sizes="32x32" type="image/png" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={withBase("/friheim-icon-light-192.png")} sizes="192x192" type="image/png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href={withBase("/friheim-icon-192.png")} sizes="192x192" type="image/png" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href={withBase("/apple-touch-icon.png")} sizes="180x180" />
   </head>
   <body>
     <a class="skip" href="#content">{en.skipToContent}</a>
     <header class="site">
       <div class="wrap">
-        <a class="wordmark" href={withBase("/")}>Friheim<span class="diamond" aria-hidden="true"></span> <span class="server">{isDevlog ? en.devlog.wordmarkSuffix : "— Midgard Pure"}</span></a>
+        <a class="wordmark" href={withBase("/")}><img class="brand-icon brand-icon-dark" src={withBase("/friheim-icon-64.png")} alt="" width="32" height="32" /><img class="brand-icon brand-icon-light" src={withBase("/friheim-icon-light-64.png")} alt="" width="32" height="32" />Friheim<span class="diamond" aria-hidden="true"></span> <span class="server">{isDevlog ? en.devlog.wordmarkSuffix : "— Midgard Pure"}</span></a>
         <nav class="main" aria-label={en.navLabel}>
           {navItems.map(([label, href]) => (
             <a href={withBase(href)} aria-current={current === href ? "page" : undefined}>{label}</a>

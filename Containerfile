@@ -22,7 +22,10 @@ RUN apt-get update -qq \
     && mkdir -p /srv/friheim-site
 COPY server.py /usr/local/bin/friheim-site
 COPY --from=build /build/dist /srv/friheim-site
-RUN chmod 755 /usr/local/bin/friheim-site
+# Public assets may arrive 0640 from the shared tree; the runtime
+# user is nobody, so make the whole static root world-readable
+# (a 0640 favicon once broke the icon while HTML still served).
+RUN chmod 755 /usr/local/bin/friheim-site && chmod -R a+rX /srv/friheim-site
 ENV FRIHEIM_SITE_ROOT=/srv/friheim-site FRIHEIM_SITE_PORT=8080 \
     FRIHEIM_API_UPSTREAM=http://api:8081
 EXPOSE 8080
