@@ -43,6 +43,16 @@ jobs:
           # No API on the static host: news is the static copy in
           # src/data/news.ts, and there is no status to invent.
           PUBLIC_FRIHEIM_API_BASE: 'none'
+      - name: Verify no panel or registration material is published
+        run: |
+          test ! -e dist/panel
+          test ! -e dist/register
+          test ! -e dist/registo
+          test ! -e dist/registro
+          if grep -RInE '<form[[:space:]>]|type="password"|(login|register)-form|/auth/(login|register)' dist --include='*.html' --include='*.js' --include='*.mjs'; then
+            echo 'Panel/registration material found in devlog artifact' >&2
+            exit 1
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

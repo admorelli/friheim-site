@@ -22,12 +22,70 @@ const devlogPrune = {
   name: "friheim-devlog-prune",
   hooks: {
     "astro:build:done": async ({ dir }) => {
-      const { rm } = await import("node:fs/promises");
+      const { readdir, readFile, rm } = await import("node:fs/promises");
       for (const page of [
         "how-to-play", "status", "rules", "faq", "contact", "panel",
-        "como-jogar", "estado", "regras", "contacto",
+        "como-jogar", "estado", "regras", "contacto", "register",
+        "registo", "registro",
       ]) {
         await rm(new URL(`${page}/`, dir), { recursive: true, force: true });
+      }
+
+      // Astro still emits scripts for pruned pages. Remove every
+      // generated asset not reachable from the remaining HTML so
+      // the static devlog never ships panel/registration code or
+      // credential-handling JavaScript as an orphan file.
+      const walk = async (url) => {
+        const files = [];
+        for (const entry of await readdir(url, { withFileTypes: true })) {
+          const child = new URL(`${entry.name}${entry.isDirectory() ? "/" : ""}`, url);
+          if (entry.isDirectory()) files.push(...await walk(child));
+          else files.push(child);
+        }
+        return files;
+      };
+      const astroDir = new URL("_astro/", dir);
+      const assets = await readdir(astroDir).catch(() => []);
+      const reachable = new Set();
+      const queue = [];
+      const scan = async (url) => {
+        const text = await readFile(url, "utf8").catch(() => "");
+        for (const asset of assets) {
+          if (!reachable.has(asset) && text.includes(asset)) {
+            reachable.add(asset);
+            queue.push(asset);
+          }
+        }
+      };
+      for (const file of await walk(dir)) {
+        if (file.pathname.endsWith(".html")) await scan(file);
+      }
+      while (queue.length) {
+        await scan(new URL(queue.shift(), astroDir));
+      }
+      for (const asset of assets) {
+        if (!reachable.has(asset)) {
+          await rm(new URL(asset, astroDir), { force: true });
+        }
+      }
+
+      // Fail the Pages build rather than publish a credential form
+      // or auth code if a future page/asset slips past the prune.
+      const forbidden = [
+        /<form[\s>]/i,
+        /type\s*=\s*["']password["']/i,
+        /\b(?:login|register)-form\b/i,
+        /\/auth\/(?:login|register)\b/i,
+        /href\s*=\s*["'][^"']*\/(?:panel|register|registo|registro)\//i,
+      ];
+      for (const file of await walk(dir)) {
+        if (!/\.(?:html|js|mjs)$/i.test(file.pathname)) continue;
+        const text = await readFile(file, "utf8");
+        if (forbidden.some((pattern) => pattern.test(text))) {
+          throw new Error(
+            `Devlog build contains panel/registration material: ${file.pathname}`,
+          );
+        }
       }
     },
   },
