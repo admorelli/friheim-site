@@ -12,15 +12,15 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: var(--friheim-font);
-  background: var(--friheim-navy-950);
+  background: var(--friheim-bg);
   color: var(--friheim-text);
   line-height: 1.55;
   font-size: 16px;
 }
-a { color: var(--friheim-teal-300); }
+a { color: var(--friheim-link); }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible {
-  outline: 2px solid var(--friheim-teal-500);
+  outline: 2px solid var(--friheim-focus);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -28,9 +28,9 @@ a:hover { text-decoration-thickness: 2px; }
 
 header.site {
   position: sticky; top: 0; z-index: 10;
-  background: color-mix(in srgb, var(--friheim-navy-950) 88%, transparent);
+  background: var(--friheim-header-bg);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid color-mix(in srgb, var(--friheim-border) 25%, transparent);
+  border-bottom: 1px solid var(--friheim-border-soft);
 }
 header.site .wrap {
   display: flex; align-items: center; gap: 28px;
@@ -57,9 +57,9 @@ nav.main a {
 nav.main a:hover, nav.main a[aria-current="page"] { color: var(--friheim-text); }
 
 .hero {
-  background: var(--friheim-gradient);
+  background: var(--friheim-hero-bg);
   padding: 72px 0 56px;
-  border-bottom: 1px solid color-mix(in srgb, var(--friheim-border) 25%, transparent);
+  border-bottom: 1px solid var(--friheim-border-soft);
 }
 .hero h1 { font-size: clamp(40px, 6vw, 56px); font-weight: 800; letter-spacing: -0.02em; margin: 16px 0 12px; line-height: 1.05; }
 .hero p.lead { font-size: 19px; color: var(--friheim-text); max-width: 640px; margin: 0 0 28px; }
@@ -68,14 +68,14 @@ nav.main a:hover, nav.main a[aria-current="page"] { color: var(--friheim-text); 
   display: inline-flex; align-items: center; gap: 6px;
   padding: 5px 12px; border-radius: 999px;
   font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-  background: color-mix(in srgb, var(--friheim-gold-500) 16%, transparent);
-  color: var(--friheim-gold-200);
-  border: 1px solid color-mix(in srgb, var(--friheim-gold-500) 45%, transparent);
+  background: var(--friheim-badge-bg);
+  color: var(--friheim-badge-text);
+  border: 1px solid var(--friheim-badge-border);
 }
 .badge.teal {
-  background: color-mix(in srgb, var(--friheim-teal-500) 18%, transparent);
-  color: var(--friheim-teal-300);
-  border-color: color-mix(in srgb, var(--friheim-teal-500) 50%, transparent);
+  background: var(--friheim-badge-teal-bg);
+  color: var(--friheim-badge-teal-text);
+  border-color: var(--friheim-badge-teal-border);
 }
 .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--friheim-warning); }
 .badge.online .dot { background: var(--friheim-success); }
@@ -94,8 +94,8 @@ nav.main a:hover, nav.main a[aria-current="page"] { color: var(--friheim-text); 
 .btn-secondary {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 52px; padding: 0 24px; border-radius: var(--friheim-radius-btn);
-  background: var(--friheim-navy-600); color: var(--friheim-text);
-  border: 1px solid color-mix(in srgb, var(--friheim-text-muted) 35%, transparent);
+  background: var(--friheim-btn-secondary-bg); color: var(--friheim-btn-secondary-text);
+  border: 1px solid var(--friheim-btn-secondary-border);
   font-weight: 600; text-decoration: none;
 }
 .actions { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
@@ -111,8 +111,8 @@ main p, main li { max-width: 760px; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 28px 0; }
 .card {
-  background: color-mix(in srgb, var(--friheim-navy-800) 72%, transparent);
-  border: 1px solid color-mix(in srgb, var(--friheim-border) 25%, transparent);
+  background: var(--friheim-surface);
+  border: 1px solid var(--friheim-border-soft);
   border-radius: var(--friheim-radius);
   padding: 22px;
   box-shadow: var(--friheim-shadow);
@@ -128,7 +128,7 @@ main p, main li { max-width: 760px; }
 .status-card .big { font-size: 34px; font-weight: 800; line-height: 1.1; }
 .status-card .label { font-size: 13px; color: var(--friheim-text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
 
-.news-item { padding: 18px 0; border-bottom: 1px solid color-mix(in srgb, var(--friheim-border) 20%, transparent); }
+.news-item { padding: 18px 0; border-bottom: 1px solid var(--friheim-border-soft); }
 .news-item h3 { margin: 6px 0 6px; font-size: 18px; }
 .news-item p { margin: 0; color: var(--friheim-text-muted); }
 .news-meta { font-size: 13px; color: var(--friheim-text-muted); display: flex; gap: 10px; align-items: center; }
@@ -139,7 +139,7 @@ summary { cursor: pointer; font-weight: 600; padding: 10px 0; min-height: 40px; 
 details p { color: var(--friheim-text-muted); }
 
 footer.site {
-  border-top: 1px solid color-mix(in srgb, var(--friheim-border) 25%, transparent);
+  border-top: 1px solid var(--friheim-border-soft);
   padding: 32px 0 44px; color: var(--friheim-text-muted); font-size: 14px;
 }
 footer.site .wrap { display: flex; gap: 24px; flex-wrap: wrap; justify-content: space-between; }
@@ -149,3 +149,25 @@ footer.site .wrap { display: flex; gap: 24px; flex-wrap: wrap; justify-content: 
   padding: 10px 16px; font-weight: 700; z-index: 20;
 }
 .skip:focus { left: 12px; top: 12px; }
+
+/* Theme toggle: sun in dark (switch to light), moon in light. */
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; flex: none; cursor: pointer;
+  border-radius: 999px;
+  background: var(--friheim-toggle-bg);
+  border: 1px solid var(--friheim-toggle-border);
+  color: var(--friheim-toggle-text);
+}
+.theme-toggle:hover { border-color: var(--friheim-link); }
+.theme-toggle svg { display: block; }
+.theme-toggle .icon-moon { display: none; }
+:root[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+:root[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .theme-toggle .icon-sun { display: none; }
+  :root:not([data-theme]) .theme-toggle .icon-moon { display: block; }
+}
+body, header.site, .card, .btn-secondary, .theme-toggle {
+  transition: background-color var(--friheim-transition), color var(--friheim-transition), border-color var(--friheim-transition);
+}

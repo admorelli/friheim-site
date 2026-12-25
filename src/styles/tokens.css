@@ -40,3 +40,92 @@
   --friheim-shadow:0 18px 48px rgba(0,0,0,.42);
   --friheim-transition:160ms ease;
 }
+
+/* Semantic theme tokens. Dark is the default; light follows the
+   launcher light variant. Components use only these names, so a
+   theme switch never touches component CSS. The light block is
+   repeated for the no-JS prefers-color-scheme fallback; keep the
+   two copies identical. */
+:root{
+  color-scheme: dark;
+  --friheim-bg:#05070B;
+  --friheim-header-bg:color-mix(in srgb, #05070B 88%, transparent);
+  --friheim-surface:#0D1119;
+  --friheim-text:#EAF1FA;
+  --friheim-text-muted:#A9BCD4;
+  --friheim-link:var(--friheim-teal-300);
+  --friheim-focus:var(--friheim-teal-500);
+  --friheim-border-soft:color-mix(in srgb, var(--friheim-border) 25%, transparent);
+  --friheim-hero-bg:linear-gradient(135deg,#05070B,#101827 55%,#0B3B36);
+  --friheim-badge-bg:color-mix(in srgb, var(--friheim-gold-500) 16%, transparent);
+  --friheim-badge-text:var(--friheim-gold-200);
+  --friheim-badge-border:color-mix(in srgb, var(--friheim-gold-500) 45%, transparent);
+  --friheim-badge-teal-bg:color-mix(in srgb, var(--friheim-teal-500) 18%, transparent);
+  --friheim-badge-teal-text:var(--friheim-teal-300);
+  --friheim-badge-teal-border:color-mix(in srgb, var(--friheim-teal-500) 50%, transparent);
+  --friheim-btn-secondary-bg:var(--friheim-navy-600);
+  --friheim-btn-secondary-text:var(--friheim-text);
+  --friheim-btn-secondary-border:color-mix(in srgb, var(--friheim-text-muted) 35%, transparent);
+  --friheim-accent-storm:#5FA8DC;
+  --friheim-toggle-bg:#10151F;
+  --friheim-toggle-border:#3A4A61;
+  --friheim-toggle-text:#EAF1FA;
+}
+:root[data-theme="light"]{
+  color-scheme: light;
+  --friheim-bg:#EDF2F7;
+  --friheim-header-bg:color-mix(in srgb, #EDF2F7 88%, transparent);
+  --friheim-surface:#FFFFFF;
+  --friheim-text:#1B2A4A;
+  --friheim-text-muted:#405671;
+  --friheim-link:#0B655E;
+  --friheim-focus:#0B655E;
+  --friheim-border-soft:#C4D2E2;
+  --friheim-hero-bg:linear-gradient(135deg,#F8FAFC,#E3ECF5 55%,#DDF2EF);
+  --friheim-badge-bg:#FFF3D6;
+  --friheim-badge-text:#7A5800;
+  --friheim-badge-border:#D9B45B;
+  --friheim-badge-teal-bg:#DDF2EF;
+  --friheim-badge-teal-text:#0B655E;
+  --friheim-badge-teal-border:#8FCFC7;
+  --friheim-btn-secondary-bg:#FFFFFF;
+  --friheim-btn-secondary-text:#1B2A4A;
+  --friheim-btn-secondary-border:#9FB4CC;
+  --friheim-accent-pure:#7A5800;
+  --friheim-accent-swift:#0B655E;
+  --friheim-accent-storm:#1D5F8F;
+  --friheim-shadow:0 10px 30px rgba(27,42,74,.12);
+  --friheim-toggle-bg:#FFFFFF;
+  --friheim-toggle-border:#9FB4CC;
+  --friheim-toggle-text:#1B2A4A;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme]){
+  color-scheme: light;
+  --friheim-bg:#EDF2F7;
+  --friheim-header-bg:color-mix(in srgb, #EDF2F7 88%, transparent);
+  --friheim-surface:#FFFFFF;
+  --friheim-text:#1B2A4A;
+  --friheim-text-muted:#405671;
+  --friheim-link:#0B655E;
+  --friheim-focus:#0B655E;
+  --friheim-border-soft:#C4D2E2;
+  --friheim-hero-bg:linear-gradient(135deg,#F8FAFC,#E3ECF5 55%,#DDF2EF);
+  --friheim-badge-bg:#FFF3D6;
+  --friheim-badge-text:#7A5800;
+  --friheim-badge-border:#D9B45B;
+  --friheim-badge-teal-bg:#DDF2EF;
+  --friheim-badge-teal-text:#0B655E;
+  --friheim-badge-teal-border:#8FCFC7;
+  --friheim-btn-secondary-bg:#FFFFFF;
+  --friheim-btn-secondary-text:#1B2A4A;
+  --friheim-btn-secondary-border:#9FB4CC;
+  --friheim-accent-pure:#7A5800;
+  --friheim-accent-swift:#0B655E;
+  --friheim-accent-storm:#1D5F8F;
+  --friheim-shadow:0 10px 30px rgba(27,42,74,.12);
+  --friheim-toggle-bg:#FFFFFF;
+  --friheim-toggle-border:#9FB4CC;
+  --friheim-toggle-text:#1B2A4A;
+  }
+}
