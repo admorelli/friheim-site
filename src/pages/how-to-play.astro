@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import StatusBadge from "../components/StatusBadge.astro";
 import { withBase } from "../lib/paths";
 ---
-<Base title="How to play" current="/como-jogar/">
+<Base title="How to play" current="/how-to-play/">
   <main id="content"><div class="wrap">
     <h1>How to play</h1>
     <StatusBadge />
@@ -22,6 +22,6 @@ import { withBase } from "../lib/paths";
       <li>Our own light client, designed for Linux too.</li>
       <li>A stable connection matters more than bandwidth after installation.</li>
     </ul>
-    <p class="note">No invitation yet? See the <a href={withBase("/estado/")}>server status</a> and the <a href={withBase("/noticias/")}>news</a> — openings are announced there, with no manufactured urgency.</p>
+    <p class="note">No invitation yet? See the <a href={withBase("/status/")}>server status</a> and the <a href={withBase("/news/")}>news</a> — openings are announced there, with no manufactured urgency.</p>
   </div></main>
 </Base>

@@ -1,0 +1,58 @@
+---
+/** News list: rendered statically from src/data/news.ts so GitHub
+ * Pages (no public API) shows real published news, then refreshed
+ * from /api/news when the intermediate API is reachable. If the API
+ * is absent or down, the static items stay — never an empty box. */
+import { newsItems } from "../data/news";
+import { en } from "../i18n/en";
+interface Props { limit?: number }
+const { limit } = Astro.props;
+const items = limit ? newsItems.slice(0, limit) : newsItems;
+const paragraphs = (body: string) => body.split(/\n\n+/);
+---
+<div data-news data-news-limit={limit} aria-live="polite">
+  {items.length === 0 && <p class="muted">{en.news.empty}</p>}
+  {items.map((i) => (
+    <article class="news-item">
+      <div class="news-meta"><span class="badge teal">{i.tag}</span><time datetime={i.date}>{i.date}</time></div>
+      <h3>{i.title}</h3>
+      {paragraphs(i.body).map((p) => <p>{p}</p>)}
+    </article>
+  ))}
+</div>
+<script>
+  import type { NewsResponse } from "../lib/types";
+  import { apiUrl } from "../lib/api";
+  document.querySelectorAll<HTMLElement>("[data-news]").forEach(async (box) => {
+    try {
+      const url = apiUrl("/api/news");
+      if (!url) return; // no public API: static news already shown
+      const res = await fetch(url, { headers: { accept: "application/json" } });
+      if (!res.ok) return;
+      const data = (await res.json()) as NewsResponse;
+      if (!data.items?.length) return;
+      const limit = Number(box.dataset.newsLimit) || data.items.length;
+      const items = data.items.slice(0, limit);
+      box.innerHTML = items.map((i) => `
+        <article class="news-item">
+          <div class="news-meta"><span class="badge teal"></span><time></time></div>
+          <h3></h3>
+        </article>`).join("");
+      box.querySelectorAll(".news-item").forEach((el, idx) => {
+        const item = items[idx];
+        el.querySelector(".badge")!.textContent = item.tag;
+        const time = el.querySelector("time")!;
+        time.textContent = item.date;
+        time.setAttribute("datetime", item.date);
+        el.querySelector("h3")!.textContent = item.title;
+        for (const p of item.body.split(/\n\n+/)) {
+          const para = document.createElement("p");
+          para.textContent = p;
+          el.appendChild(para);
+        }
+      });
+    } catch {
+      /* API unreachable: keep the statically published news. */
+    }
+  });
+</script>

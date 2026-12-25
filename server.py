@@ -47,7 +47,7 @@ class Handler(BaseHTTPRequestHandler):
     def _proxy_api(self):
         length = int(self.headers.get("content-length") or 0)
         if length > 16 * 1024:
-            body = b'{"error":"too_large","message":"Pedido demasiado grande."}'
+            body = b'{"error":"too_large","message":"Request too large."}'
             self._headers(413, "application/json", len(body), "no-store")
             self.wfile.write(body)
             return
@@ -73,7 +73,7 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             body = (
                 b'{"error":"api_unavailable","message":'
-                b'"API de estado indispon\xc3\xadvel neste momento."}'
+                b'"Status API unavailable right now."}'
             )
             self._headers(502, "application/json", len(body), "no-store")
             self.wfile.write(body)

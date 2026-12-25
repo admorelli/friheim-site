@@ -1,7 +1,9 @@
 # Friheim Site
 
 Website for **Friheim — Midgard Pure**, the free, no-pay-to-win
-Ragnarok Renewal server family (Pure 1–5x, Swift 6–20x, Storm 50–100x).
+Ragnarok Renewal server family (Pure, Swift and Storm — three
+paces, each with a fixed XP rate set by Friheim; players choose
+the server, never a rate).
 
 ## Architecture
 
@@ -17,8 +19,10 @@ browser -> this site (Astro static + /api proxy) -> friheim-api -> MariaDB
   ASP.NET Core C#): proxied same-origin under `/api/*` in the local
   container, or via the public build-time `PUBLIC_FRIHEIM_API_BASE`
   when a public API exists. With no public API (`none`, the GitHub
-  Pages default today) status/news show an honest "indisponível"
-  fallback — never invented numbers. Registration stays manual until
+  Pages default today) status shows an honest "unavailable"
+  fallback — never invented numbers — and news falls back to the
+  statically published items in `src/data/news.ts` (kept in sync
+  with `friheim-api/news.json`). Registration stays manual until
   a public API is hardened (captcha/email, separate write user).
 - **Identity:** navy/teal/gold per the Friheim visual identity;
   executable tokens in `src/styles/tokens.css` (canonical copy from
@@ -48,16 +52,16 @@ HTTPS in front of this container, API unpublished.
 
 ## GitHub Pages
 
-The static site can live on GitHub Pages as a project site:
+The static site is live on GitHub Pages as a project site:
 <https://admorelli.github.io/friheim-site/> (base path
 `/friheim-site`, set in `astro.config.mjs`; internal links go through
-`withBase()` in `src/lib/paths.ts`).
+`withBase()` in `src/lib/paths.ts`). Routes are English
+(`/how-to-play/`, `/status/`, `/news/`, `/rules/`, `/faq/`,
+`/contact/`); the old Portuguese routes redirect to them.
 
 `.github/workflows/pages.yml` builds from `main` and deploys with
-minimum permissions and no secrets. **One-time owner step:** repo
-Settings → Pages → Build and deployment → Source: **GitHub Actions**,
-then re-run the workflow. Until Pages is enabled the deploy step
-fails and nothing is published.
+minimum permissions and no secrets (Pages source: GitHub Actions,
+enabled by the owner on 2026-12-25).
 
 Limits: Pages serves this static site only — never the API, the
 database, patch downloads or Gravity game data. This repo is public.
@@ -69,5 +73,8 @@ and set repo variables `FRIHEIM_SITE_URL=https://<domain>`,
 `PUBLIC_FRIHEIM_API_BASE=https://api.<domain>` and restrict the API's
 CORS (`FRIHEIM_CORS_ORIGINS`) to the site origin only
 (`https://admorelli.github.io` today — origin has no path).
+
+English-first: UI strings live in `src/i18n/en.ts` (the source for
+future translations); routes, docs and commits are English.
 
 Prepared with AI assistance (Muse) and reviewed by the author.

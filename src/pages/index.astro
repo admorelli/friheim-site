@@ -2,19 +2,21 @@
 import Base from "../layouts/Base.astro";
 import StatusBadge from "../components/StatusBadge.astro";
 import { withBase } from "../lib/paths";
+import NewsList from "../components/NewsList.astro";
+import { en } from "../i18n/en";
 ---
 <Base title="Home" current="/">
   <section class="hero">
     <div class="wrap">
       <StatusBadge />
       <h1>The free home of Midgard.</h1>
-      <p class="lead">A Renewal server close to kRO, <strong>free and with no pay-to-win</strong>. Progression is earned by playing; real money never buys power. The first server is <strong>Midgard Pure</strong>, at a vanilla 1–5x pace.</p>
+      <p class="lead">A Renewal server close to kRO, <strong>free and with no pay-to-win</strong>. Progression is earned by playing; real money never buys power. The first server is <strong>Midgard Pure</strong>, at a calm vanilla pace.</p>
       <div class="actions">
-        <a class="btn-play" href={withBase("/como-jogar/")} aria-label="Play Friheim — how to play">
+        <a class="btn-play" href={withBase("/how-to-play/")} aria-label={en.home.playAria}>
           <svg class="play-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
-          Play
+          {en.home.play}
         </a>
-        <a class="btn-secondary" href={withBase("/regras/")}>How no pay-to-win works</a>
+        <a class="btn-secondary" href={withBase("/rules/")}>{en.home.noPayToWin}</a>
       </div>
       <p class="note" style="margin-top:16px">Current phase: closed testers, by invitation. Online registration is not open yet.</p>
     </div>
@@ -22,10 +24,11 @@ import { withBase } from "../lib/paths";
   <main id="content">
     <div class="wrap">
       <h2>One family, three paces</h2>
+      <p class="muted">You choose the server, never a rate: each server's XP rate is fixed, set by Friheim and the same for everyone — no per-player slider.</p>
       <div class="grid">
-        <article class="card"><h3><span class="accent accent-pure"><span class="diamond diamond-accent" aria-hidden="true"></span>Pure</span> · 1–5x</h3><p>The original, calm and faithful. This is Midgard Pure, the server running now.</p></article>
-        <article class="card"><h3><span class="accent accent-swift"><span class="diamond diamond-accent" aria-hidden="true"></span>Swift</span> · 6–20x</h3><p>Fast and light, for those with less time. Planned, not open yet.</p></article>
-        <article class="card"><h3><span class="accent accent-storm"><span class="diamond diamond-accent" aria-hidden="true"></span>Storm</span> · 50–100x</h3><p>Intense, but still clean and free of pay-to-win. Planned, not open yet.</p></article>
+        <article class="card"><h3><span class="accent accent-pure"><span class="diamond diamond-accent" aria-hidden="true"></span>Pure</span></h3><p>The original, calm and faithful, at a fixed rate set by Friheim. This is Midgard Pure, the server running now.</p></article>
+        <article class="card"><h3><span class="accent accent-swift"><span class="diamond diamond-accent" aria-hidden="true"></span>Swift</span></h3><p>Fast and light, for those with less time, at its own fixed rate set by Friheim. Planned, not open yet.</p></article>
+        <article class="card"><h3><span class="accent accent-storm"><span class="diamond diamond-accent" aria-hidden="true"></span>Storm</span></h3><p>Intense, but still clean and free of pay-to-win, at its own fixed rate set by Friheim. Planned, not open yet.</p></article>
       </div>
       <h2>How we treat your game</h2>
       <div class="grid">
@@ -33,32 +36,9 @@ import { withBase } from "../lib/paths";
         <article class="card"><h3>Auctions instead of alt vending</h3><p>Our own Auction House replaces alt-character shops: account-wide showcase, offline sales and buy orders.</p></article>
         <article class="card"><h3>Gentle anti-abuse</h3><p>Clear warnings first, progressive temporary sanctions, permanent ban only for repeated abuse. No fine print.</p></article>
       </div>
-      <h2>Latest news</h2>
-      <div data-news aria-live="polite"><p class="muted">Loading news…</p></div>
-      <p><a href={withBase("/noticias/")}>All news</a></p>
+      <h2>{en.home.latestNews}</h2>
+      <NewsList limit={3} />
+      <p><a href={withBase("/news/")}>{en.home.allNews}</a></p>
     </div>
   </main>
-  <script>
-    import type { NewsResponse } from "../lib/types";
-    import { apiUrl } from "../lib/api";
-    const box = document.querySelector("[data-news]");
-    try {
-      const url = apiUrl("/api/news");
-      if (!url) throw new Error("no public API");
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(String(res.status));
-      const data = (await res.json()) as NewsResponse;
-      box!.innerHTML = data.items.slice(0, 3).map((i) => `
-        <article class="news-item">
-          <div class="news-meta"><span class="badge teal">${i.tag}</span><time>${i.date}</time></div>
-          <h3></h3><p></p>
-        </article>`).join("") || '<p class="muted">No news for now.</p>';
-      box!.querySelectorAll(".news-item").forEach((el, idx) => {
-        el.querySelector("h3")!.textContent = data.items[idx].title;
-        el.querySelector("p")!.textContent = data.items[idx].body;
-      });
-    } catch {
-      box!.innerHTML = '<p class="muted">News unavailable right now.</p>';
-    }
-  </script>
 </Base>

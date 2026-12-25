@@ -1,5 +1,6 @@
 /* Friheim design tokens — canonical source.
-   Governed by brand/identidade-visual.md. Import, do not copy hex values.
+   Governed by the Friheim visual identity document
+   (friheim-assets/brand/). Import, do not copy hex values.
    Changing a token is changing the brand: update the document in the
    same commit, with Allan's approval. */
 :root{

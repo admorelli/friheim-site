@@ -16,4 +16,18 @@ export default defineConfig({
   base,
   output: "static",
   build: { format: "directory" },
+  // Old Portuguese routes (pre-English-first rename, 2026-12-25).
+  // Static output generates a redirect page per entry. Astro does
+  // NOT prefix redirect destinations with the base path, so build
+  // them from `base` here: /friheim-site/... on GitHub Pages,
+  // /... in the root container and on a future custom domain.
+  redirects: Object.fromEntries(
+    [
+      ["/como-jogar", "/how-to-play/"],
+      ["/estado", "/status/"],
+      ["/noticias", "/news/"],
+      ["/regras", "/rules/"],
+      ["/contacto", "/contact/"],
+    ].map(([from, to]) => [from, `${base.replace(/\/$/, "")}${to}`]),
+  ),
 });

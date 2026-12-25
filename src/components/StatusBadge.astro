@@ -1,24 +1,26 @@
 ---
 /** Live status island: the only JS on most pages. Talks to /api/*
  * (proxied to the intermediate API). Never to the database. */
+import { en } from "../i18n/en";
 interface Props { detailed?: boolean }
 const { detailed = false } = Astro.props;
 ---
 <div class="badges" data-status data-detailed={detailed ? "1" : undefined} aria-live="polite">
-  <span class="badge"><span class="dot" aria-hidden="true"></span><span data-status-text>Checking status…</span></span>
-  <span class="badge teal">Pure · 1–5x</span>
+  <span class="badge"><span class="dot" aria-hidden="true"></span><span data-status-text>{en.status.checking}</span></span>
+  <span class="badge teal">{en.status.pureBadge}</span>
 </div>
 {detailed && (
   <div class="card status-card" style="margin-top:20px">
-    <div><div class="label">Server</div><div class="big" data-status-server>—</div></div>
-    <div><div class="label">Players online</div><div class="big num" data-status-players>—</div></div>
-    <div><div class="label">Version</div><div class="big mono" data-status-pin>—</div></div>
+    <div><div class="label">{en.status.server}</div><div class="big" data-status-server>—</div></div>
+    <div><div class="label">{en.status.playersOnline}</div><div class="big num" data-status-players>—</div></div>
+    <div><div class="label">{en.status.version}</div><div class="big mono" data-status-pin>—</div></div>
     <p class="note" data-status-note style="flex-basis:100%;margin:0"></p>
   </div>
 )}
 <script>
   import type { ServerStatus } from "../lib/types";
   import { apiUrl } from "../lib/api";
+  import { en } from "../i18n/en";
   document.querySelectorAll<HTMLElement>("[data-status]").forEach(async (root) => {
     const text = root.querySelector("[data-status-text]");
     const badge = root.querySelector(".badge");
@@ -30,23 +32,23 @@ const { detailed = false } = Astro.props;
       const s = (await res.json()) as ServerStatus;
       badge?.classList.add(s.online ? "online" : "offline");
       if (text) text.textContent = s.online
-        ? `Online${s.playersOnline !== null ? ` · ${s.playersOnline} playing` : ""}`
-        : "Offline / maintenance";
+        ? en.status.online + (s.playersOnline !== null ? en.status.playing(s.playersOnline) : "")
+        : en.status.offlineMaintenance;
       const set = (sel: string, v: string) => {
         const el = document.querySelector(sel);
         if (el) el.textContent = v;
       };
-      set("[data-status-server]", s.online ? "Online" : "Offline");
+      set("[data-status-server]", s.online ? en.status.online : en.status.offline);
       set("[data-status-players]", s.playersOnline === null ? "—" : String(s.playersOnline));
       set("[data-status-pin]", s.packetver);
       set("[data-status-note]", s.online
-        ? `${s.server} · data ${s.dataPin} · checked just now via the Friheim API.`
-        : "The server is not responding. If it persists, check the news or talk to us.");
+        ? en.status.checkedViaApi(s.server, s.dataPin)
+        : en.status.notResponding);
     } catch {
       badge?.classList.add("offline");
-      if (text) text.textContent = "Status unavailable";
+      if (text) text.textContent = en.status.unavailable;
       const note = document.querySelector("[data-status-note]");
-      if (note) note.textContent = "We could not reach the status API. The game may be fine — try again in a little while.";
+      if (note) note.textContent = en.status.apiUnreachable;
     }
   });
 </script>

@@ -24,6 +24,28 @@ pages, identity tokens, and a tiny JS island for live status/news.
   badges for rhythm/state, AA contrast, no Gravity art.
 - Content is ours: no official sprites/maps/screenshots, no fake
   counters, no superlatives, no placeholder text in production pages.
+- XP rates are fixed per server and set by Friheim (Allan,
+  2026-12-25): players choose the server, never a rate. Design
+  ranges are internal — never publish them as a player choice or
+  slider, and never invent an exact rate that is not decided;
+  say "fixed rate set by Friheim".
+
+## Language: English-first
+
+- **English is the source language** for this repo — UI, routes,
+  docs, comments and commit messages (Allan, 2026-12-25).
+  Translations are generated later from the English source, never
+  the other way round; conversation with Allan stays pt-PT.
+- Shared UI strings (nav, buttons, states) live in
+  `src/i18n/en.ts`; do not hard-code them in components. Page body
+  copy stays in the pages until a second language exists.
+- Routes are English (`/how-to-play/`, `/status/`, `/news/`,
+  `/rules/`, `/faq/`, `/contact/`). The old Portuguese routes only
+  exist as redirects in `astro.config.mjs` — do not link to them.
+- News is published in English in both places, same date/tag/
+  title/body: `friheim-api/news.json` (live `/api/news`) and
+  `src/data/news.ts` (static copy GitHub Pages shows while there
+  is no public API).
 
 ## Project-wide rules
 
