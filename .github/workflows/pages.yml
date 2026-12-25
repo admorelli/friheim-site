@@ -1,9 +1,13 @@
-name: Deploy site to GitHub Pages
+name: Deploy development log to GitHub Pages
 
-# Static site only. This workflow never deploys the API, the database,
-# patch downloads or game data. Pages must be enabled once by the repo
-# owner (Settings -> Pages -> Source: GitHub Actions); until then the
-# deploy step fails and nothing is published.
+# Development log only (Allan, 2026-12-25): Pages shows development
+# news and links to the public repos/releases. The full website and
+# account panel are hosted separately (Docker), same-origin with the
+# API. This workflow never deploys the API, the database, patch
+# downloads or game data, and the devlog build prunes every
+# sign-in/panel/status page from dist. Pages must be enabled once by
+# the repo owner (Settings -> Pages -> Source: GitHub Actions); until
+# then the deploy step fails and nothing is published.
 on:
   push:
     branches: [main]
@@ -34,11 +38,11 @@ jobs:
           # FRIHEIM_SITE_URL=https://<domain>, FRIHEIM_BASE_PATH=/
           FRIHEIM_SITE_URL: ${{ vars.FRIHEIM_SITE_URL || 'https://admorelli.github.io' }}
           FRIHEIM_BASE_PATH: ${{ vars.FRIHEIM_BASE_PATH || '/friheim-site' }}
-          # Public API base (not a secret). Unset = "none": status/news
-          # show the honest unavailable fallback. When a public API
-          # exists, set e.g. https://api.<domain> and restrict its CORS
-          # to this site's origin only.
-          PUBLIC_FRIHEIM_API_BASE: ${{ vars.PUBLIC_FRIHEIM_API_BASE || 'none' }}
+          # Devlog build: development news + repo links only.
+          FRIHEIM_SITE_MODE: devlog
+          # No API on the static host: news is the static copy in
+          # src/data/news.ts, and there is no status to invent.
+          PUBLIC_FRIHEIM_API_BASE: 'none'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -4,8 +4,12 @@ import StatusBadge from "../components/StatusBadge.astro";
 import { withBase } from "../lib/paths";
 import NewsList from "../components/NewsList.astro";
 import { en } from "../i18n/en";
+import DevlogHome from "../components/DevlogHome.astro";
+import { isDevlog } from "../lib/mode";
 ---
-<Base title="Home" current="/">
+<Base title={isDevlog ? "Development log" : "Home"} current="/">
+  {isDevlog ? <DevlogHome /> : (
+  <>
   <section class="hero">
     <div class="wrap">
       <StatusBadge />
@@ -41,4 +45,6 @@ import { en } from "../i18n/en";
       <p><a href={withBase("/news/")}>{en.home.allNews}</a></p>
     </div>
   </main>
+  </>
+  )}
 </Base>

@@ -10,10 +10,15 @@ pages, identity tokens, and a tiny JS island for live status/news.
   intermediate API (`admorelli/friheim-api`): same-origin `/api/*`
   proxy locally, or `PUBLIC_FRIHEIM_API_BASE` when a public API
   exists; `none` shows the honest unavailable fallback.
-- **GitHub Pages hosts this static site only** (project site
-  `https://admorelli.github.io/friheim-site/`, base path via
-  `FRIHEIM_BASE_PATH`, internal links through `withBase()`). Never
-  the API, database, patch downloads or Gravity data. Pages
+- **GitHub Pages is the development log only** (Allan, 2026-12-25;
+  project site `https://admorelli.github.io/friheim-site/`, base
+  path via `FRIHEIM_BASE_PATH`, internal links through `withBase()`).
+  The Pages workflow builds with `FRIHEIM_SITE_MODE=devlog`: devlog
+  home + news + repo/release links, full-site pages pruned from
+  `dist/` in `astro.config.mjs`. The full website and account panel
+  are hosted separately (Docker), same-origin with the API — never
+  put sign-in, panel or live status on Pages. Never the API,
+  database, patch downloads or Gravity data on Pages either. Pages
   activation and custom domain are the owner's explicit decisions.
 - No Node in production: Astro builds static HTML/CSS/JS; the runtime
   container serves files and proxies `/api/*`. Node/TypeScript exist

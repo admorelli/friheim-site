@@ -50,14 +50,25 @@ Full local stack (site + API + throwaway test DB) lives in the
 umbrella repo compose file. Production target: Cloudflare Tunnel
 HTTPS in front of this container, API unpublished.
 
-## GitHub Pages
+## Two build modes
 
-The static site is live on GitHub Pages as a project site:
+One codebase, two builds (Allan, 2026-12-25):
+
+- **Full site (default)** — home, how to play, status, rules, FAQ,
+  contact and the account panel. Served by the hosted site (the
+  Docker container today), same-origin with the API.
+- **Development log** — `FRIHEIM_SITE_MODE=devlog npm run build`.
+  Development news plus links to the public repos/releases only;
+  every full-site page (sign-in, panel, status, …) is pruned from
+  `dist/` after the build. This is the GitHub Pages build.
+
+## GitHub Pages (development log)
+
+The development log is live on GitHub Pages as a project site:
 <https://admorelli.github.io/friheim-site/> (base path
 `/friheim-site`, set in `astro.config.mjs`; internal links go through
-`withBase()` in `src/lib/paths.ts`). Routes are English
-(`/how-to-play/`, `/status/`, `/news/`, `/rules/`, `/faq/`,
-`/contact/`); the old Portuguese routes redirect to them.
+`withBase()` in `src/lib/paths.ts`). It serves the devlog home and
+`/news/` only — no sign-in, no panel, no live status.
 
 `.github/workflows/pages.yml` builds from `main` and deploys with
 minimum permissions and no secrets (Pages source: GitHub Actions,
@@ -69,10 +80,9 @@ database, patch downloads or Gravity game data. This repo is public.
 Custom domain later, no code change: add the domain in Settings →
 Pages (DNS `CNAME` to `admorelli.github.io`, HTTPS enforced there)
 and set repo variables `FRIHEIM_SITE_URL=https://<domain>`,
-`FRIHEIM_BASE_PATH=/`. When a public API exists, set repo variable
-`PUBLIC_FRIHEIM_API_BASE=https://api.<domain>` and restrict the API's
-CORS (`FRIHEIM_CORS_ORIGINS`) to the site origin only
-(`https://admorelli.github.io` today — origin has no path).
+`FRIHEIM_BASE_PATH=/`. The devlog build never calls the API
+(`PUBLIC_FRIHEIM_API_BASE=none` in the workflow); the full site's
+public API, when it exists, belongs to the hosted site, not Pages.
 
 English-first: UI strings live in `src/i18n/en.ts` (the source for
 future translations); routes, docs and commits are English.

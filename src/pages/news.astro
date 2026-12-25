@@ -1,10 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
 import NewsList from "../components/NewsList.astro";
+import { isDevlog } from "../lib/mode";
 ---
-<Base title="News" current="/news/">
+<Base title={isDevlog ? "Development news" : "News"} current="/news/">
   <main id="content"><div class="wrap">
-    <h1>News and changelog</h1>
+    <h1>{isDevlog ? "Development news" : "News and changelog"}</h1>
     <p class="muted">What changed, with exact dates and numbers. No superlatives.</p>
     <NewsList />
   </div></main>

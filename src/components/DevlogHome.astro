@@ -1,0 +1,74 @@
+---
+/** Development-log home, rendered only in the devlog build
+ * (GitHub Pages). The full website home lives in index.astro and
+ * is served by the hosted site; see src/lib/mode.ts. */
+import NewsList from "./NewsList.astro";
+import { en } from "../i18n/en";
+
+const repos = [
+  {
+    name: "friheim",
+    blurb: "Umbrella repo: plan, checklist, version lock and docs.",
+    releases: false,
+  },
+  {
+    name: "friheim-client",
+    blurb: "The game client. Flatpak/AppImage, Windows zip and macOS dmg when releases open.",
+    releases: true,
+  },
+  {
+    name: "friheim-launcher",
+    blurb: "Launcher and patcher: signed patches, ticket sign-in, self-update.",
+    releases: true,
+  },
+  {
+    name: "friheim-server",
+    blurb: "Game server. No server releases by design: clone it and compile your own.",
+    releases: false,
+  },
+  {
+    name: "friheim-api",
+    blurb: "Intermediate API between the website/panel and the game database.",
+    releases: false,
+  },
+  {
+    name: "friheim-site",
+    blurb: "This website. The full site and panel are hosted separately from GitHub Pages.",
+    releases: false,
+  },
+];
+---
+<section class="hero">
+  <div class="wrap">
+    <span class="badge teal">{en.devlog.badge}</span>
+    <h1>{en.devlog.heading}</h1>
+    <p class="lead">{en.devlog.lead}</p>
+    <p class="note">{en.devlog.note}</p>
+  </div>
+</section>
+<main id="content">
+  <div class="wrap">
+    <h2>{en.devlog.newsHeading}</h2>
+    <NewsList />
+    <h2>{en.devlog.codeHeading}</h2>
+    <p class="muted">{en.devlog.codeNote}</p>
+    <div class="grid">
+      {repos.map((repo) => (
+        <article class="card">
+          <h3 class="mono">{repo.name}</h3>
+          <p>{repo.blurb}</p>
+          <p>
+            <a href={`https://github.com/admorelli/${repo.name}`}>{en.devlog.codeLink}</a>
+            {repo.releases && (
+              <>
+                {" · "}
+                <a href={`https://github.com/admorelli/${repo.name}/releases`}>{en.devlog.releasesLink}</a>
+              </>
+            )}
+          </p>
+        </article>
+      ))}
+    </div>
+    <p class="note">{en.devlog.aiNote}</p>
+  </div>
+</main>
