@@ -13,7 +13,8 @@ const { title, description = en.metaDescription, current = "" } = Astro.props;
       // Theme before first paint: stored choice wins, otherwise the
       // operating system preference. No flash of the wrong theme.
       try {
-        var stored = localStorage.getItem("friheim-theme");
+        var stored = new URLSearchParams(location.search).get("theme")
+          || localStorage.getItem("friheim-theme");
         document.documentElement.dataset.theme =
           stored === "light" || stored === "dark"
             ? stored

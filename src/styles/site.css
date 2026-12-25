@@ -171,3 +171,14 @@ footer.site .wrap { display: flex; gap: 24px; flex-wrap: wrap; justify-content: 
 body, header.site, .card, .btn-secondary, .theme-toggle {
   transition: background-color var(--friheim-transition), color var(--friheim-transition), border-color var(--friheim-transition);
 }
+
+/* Account panel (read-only MVP) */
+#login-form { display: grid; gap: 14px; max-width: 420px; }
+#login-form label { display: grid; gap: 6px; font-weight: 700; }
+#login-form input {
+  min-height: 48px; padding: 0 14px; border-radius: var(--friheim-radius-btn);
+  background: var(--friheim-surface); color: var(--friheim-text);
+  border: 1px solid var(--friheim-border);
+}
+#panel-dashboard { display: grid; gap: 18px; margin-top: 18px; }
+#panel-dashboard[hidden], #panel-login[hidden] { display: none; }

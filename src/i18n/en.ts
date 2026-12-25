@@ -17,6 +17,7 @@ export const en = {
     ["Rules", "/rules/"],
     ["FAQ", "/faq/"],
     ["Contact", "/contact/"],
+    ["Panel", "/panel/"],
   ] as const,
   theme: {
     toLight: "Switch to light theme",

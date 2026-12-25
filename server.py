@@ -6,7 +6,10 @@ image build time, this stdlib server only serves files and proxies
 /api/* to the intermediate API container. It holds no database
 credentials and cannot reach the database network.
 """
+import base64
+import hashlib
 import http.client
+import re
 import mimetypes
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,14 +20,32 @@ ROOT = Path(os.environ.get("FRIHEIM_SITE_ROOT", "/srv/friheim-site")).resolve()
 API = urlparse(os.environ.get("FRIHEIM_API_UPSTREAM", "http://api:8081"))
 PORT = int(os.environ.get("FRIHEIM_SITE_PORT", "8080"))
 
+def _inline_script_hashes():
+    """SHA-256 hashes of Astro's inline scripts in the built site,
+    so the CSP can allow exactly those and nothing else (no
+    'unsafe-inline'). Computed once at startup from our own files."""
+    hashes = set()
+    for page in ROOT.rglob("*.html"):
+        try:
+            text = page.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for match in re.finditer(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>",
+                                 text, re.DOTALL):
+            digest = hashlib.sha256(match.group(1).encode()).digest()
+            hashes.add("'sha256-" + base64.b64encode(digest).decode() + "'")
+    return " ".join(sorted(hashes))
+
+
 SECURITY = {
     "x-content-type-options": "nosniff",
     "x-frame-options": "DENY",
     "referrer-policy": "no-referrer",
     "content-security-policy": (
         "default-src 'self'; img-src 'self' data:; "
-        "style-src 'self' 'unsafe-inline'; script-src 'self'; "
-        "connect-src 'self'; base-uri 'self'; form-action 'self'"
+        "style-src 'self' 'unsafe-inline'; script-src 'self' "
+        + _inline_script_hashes()
+        + "; connect-src 'self'; base-uri 'self'; form-action 'self'"
     ),
 }
 
@@ -35,12 +56,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # path only, no headers/secrets
         print(f"{self.command} {self.path.split('?')[0]}", flush=True)
 
-    def _headers(self, code, content_type, length, cache="public, max-age=300"):
+    def _headers(self, code, content_type, length, cache="public, max-age=300", extra=()):
         self.send_response(code)
         self.send_header("content-type", content_type)
         self.send_header("content-length", str(length))
         self.send_header("cache-control", cache)
         for k, v in SECURITY.items():
+            self.send_header(k, v)
+        for k, v in extra:
             self.send_header(k, v)
         self.end_headers()
 
@@ -55,7 +78,7 @@ class Handler(BaseHTTPRequestHandler):
         headers = {
             k: v
             for k, v in self.headers.items()
-            if k.lower() in ("content-type", "accept", "cf-connecting-ip")
+            if k.lower() in ("content-type", "accept", "cf-connecting-ip", "cookie", "x-friheim-panel", "user-agent")
         }
         headers["x-forwarded-for"] = self.client_address[0]
         conn = http.client.HTTPConnection(API.hostname, API.port or 80, timeout=5)
@@ -63,11 +86,15 @@ class Handler(BaseHTTPRequestHandler):
             conn.request(self.command, self.path, body=payload, headers=headers)
             resp = conn.getresponse()
             body = resp.read()
+            # Panel session cookie must reach the browser (httpOnly,
+            # set by the API; the site never reads it).
+            cookies = [("set-cookie", v) for v in resp.headers.get_all("set-cookie") or []]
             self._headers(
                 resp.status,
                 resp.getheader("content-type") or "application/json",
                 len(body),
                 "no-store",
+                extra=cookies,
             )
             self.wfile.write(body)
         except OSError:

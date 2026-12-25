@@ -1,0 +1,155 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Account panel" current="/panel/">
+  <main id="content"><div class="wrap">
+    <h1>Account panel</h1>
+    <p class="muted">One account for the game and the site. This panel is read-only in the closed-testers phase; registration is manual and online registration is not open yet.</p>
+
+    <section class="card" id="panel-login">
+      <h2>Sign in</h2>
+      <form id="login-form">
+        <label>Username <input name="username" autocomplete="username" required minlength="4" maxlength="23" /></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="btn-play" type="submit">Sign in</button>
+        <p class="muted" id="login-error" role="alert" hidden></p>
+      </form>
+      <p class="muted">Password recovery and two-factor authentication arrive with beta registration. Google and Discord sign-in are planned as optional links after password sign-in — never as a replacement for it.</p>
+      <h3>Create account with a provider</h3>
+      <p class="muted">Optional and explicit: the provider only pre-fills this form with data you consent to share. Nothing is created silently, and an existing account is never merged by email.</p>
+      <div id="sso-buttons">
+        <button class="btn-secondary" type="button" data-sso="google" disabled>Google — not open yet</button>
+        <button class="btn-secondary" type="button" data-sso="discord" disabled>Discord — not open yet</button>
+        <button class="btn-secondary" type="button" id="sso-test" hidden>Test provider (local only)</button>
+      </div>
+      <form id="sso-complete" hidden>
+        <input type="hidden" name="pendingToken" />
+        <label>Username <input name="username" autocomplete="username" required minlength="4" maxlength="23" /></label>
+        <label>Email <input name="email" type="email" autocomplete="email" required /></label>
+        <label>Character sex
+          <select name="sex"><option value="M">Male</option><option value="F">Female</option></select>
+        </label>
+        <label>Password (optional now, required for game login and Auction House)
+          <input name="password" type="password" autocomplete="new-password" minlength="8" /></label>
+        <label><input type="checkbox" name="acceptRules" required /> I accept the server rules</label>
+        <input name="website" tabindex="-1" autocomplete="off" hidden aria-hidden="true" />
+        <button class="btn-play" type="submit">Create account</button>
+        <p class="muted" id="sso-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section id="panel-dashboard" hidden>
+      <div class="card">
+        <h2 id="dash-title">Dashboard</h2>
+        <p id="dash-account" class="muted"></p>
+        <p id="dash-allowance"></p>
+        <button class="btn-secondary" id="logout" type="button">Sign out</button>
+      </div>
+      <div class="card">
+        <h2>Characters</h2>
+        <ul id="dash-characters"></ul>
+      </div>
+      <div class="card">
+        <h2>Security</h2>
+        <p class="muted">Active panel sessions. Password change, email and 2FA arrive with beta registration.</p>
+        <ul id="dash-sessions"></ul>
+      </div>
+      <div class="card">
+        <h2>Auction House</h2>
+        <p class="muted" id="dash-ah">The Auction House is not open yet. It will replace vending once the authoritative server supports it — no fake listings here.</p>
+      </div>
+    </section>
+  </div></main>
+  <script>
+    const headers = { "content-type": "application/json", "x-friheim-panel": "1" };
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    async function api(path, options = {}) {
+      const res = await fetch(path, { credentials: "same-origin", ...options });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.message || "Request failed.");
+      return body;
+    }
+    async function loadDashboard() {
+      const me = await api("/api/me");
+      const [chars, credits, sessions] = await Promise.all([
+        api("/api/me/characters"), api("/api/me/credits"), api("/api/me/sessions"),
+      ]);
+      $("panel-login").hidden = true;
+      $("panel-dashboard").hidden = false;
+      $("dash-title").textContent = `Welcome, ${me.username}`;
+      $("dash-account").textContent =
+        `${me.email || "no email on file"} · ${me.loginCount} game logins · last login ${me.lastLogin || "—"}`;
+      const a = credits.allowance;
+      $("dash-allowance").textContent =
+        `Weekly allowance earned in game: manuals ${a.manualsUsed}/${a.manualsPerWeek}, gums ${a.gumsUsed}/${a.gumsPerWeek}. Credits are not open yet.`;
+      $("dash-characters").innerHTML = chars.characters.length
+        ? chars.characters.map((c) =>
+            `<li><strong>${esc(c.name)}</strong> — base ${c.baseLevel} / job ${c.jobLevel}, ${esc(c.map)}${c.online ? " (online)" : ""}</li>`).join("")
+        : "<li>No characters yet.</li>";
+      $("dash-sessions").innerHTML = sessions.sessions.map((s) =>
+        `<li>${s.current ? "This session" : "Session"} · ${esc(s.ip || "local")} · expires ${esc(s.expiresAt)}</li>`).join("");
+      api("/api/ah/listings").catch((e) => { $("dash-ah").textContent = e.message; });
+    }
+    $("login-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = new FormData(event.target);
+      try {
+        await api("/api/auth/login", {
+          method: "POST", headers,
+          body: JSON.stringify({ username: form.get("username"), password: form.get("password") }),
+        });
+        await loadDashboard();
+      } catch (e) {
+        const err = $("login-error");
+        err.textContent = e.message;
+        err.hidden = false;
+      }
+    });
+    $("logout").addEventListener("click", async () => {
+      await api("/api/auth/logout", { method: "POST", headers }).catch(() => {});
+      location.reload();
+    });
+    api("/api/auth/sso/providers").then((body) => {
+      const test = body.providers.find((p) => p.id === "test");
+      if (test && test.configured) $("sso-test").hidden = false;
+    }).catch(() => {});
+    $("sso-test").addEventListener("click", async () => {
+      // Local proof only: simulates consented provider claims.
+      const subject = "test-" + Math.random().toString(36).slice(2, 10);
+      try {
+        const pending = await api("/api/auth/sso/test/start", {
+          method: "POST", headers,
+          body: JSON.stringify({ subject, email: subject + "@example.invalid", displayName: "Test Adventurer" }),
+        });
+        const form = $("sso-complete");
+        form.hidden = false;
+        form.elements.pendingToken.value = pending.pendingToken;
+        form.elements.email.value = pending.email;
+        form.elements.username.focus();
+      } catch (e) {
+        const err = $("sso-error"); err.textContent = e.message; err.hidden = false;
+        $("sso-complete").hidden = false;
+      }
+    });
+    $("sso-complete").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = new FormData(event.target);
+      try {
+        await api("/api/auth/sso/complete", {
+          method: "POST", headers,
+          body: JSON.stringify({
+            pendingToken: form.get("pendingToken"), username: form.get("username"),
+            email: form.get("email"), sex: form.get("sex"),
+            password: form.get("password") || null,
+            acceptRules: form.get("acceptRules") === "on", website: form.get("website") || "",
+          }),
+        });
+        await loadDashboard();
+      } catch (e) {
+        const err = $("sso-error"); err.textContent = e.message; err.hidden = false;
+      }
+    });
+    loadDashboard().catch(() => { /* not signed in: login form stays */ });
+  </script>
+</Base>
