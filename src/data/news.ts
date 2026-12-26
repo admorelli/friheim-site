@@ -10,6 +10,12 @@ import type { NewsItem } from "../lib/types";
 export const newsItems: NewsItem[] = [
   {
     date: "2026-12-26",
+    tag: "client",
+    title: "NPC input box anchored to the dialog",
+    body: "The Eden group-name input sat displaced under the dialog: its fixed size left the field and OK crossing the opaque backing over the translucent panel middle, with OK above the field centre and the typed name hanging below the field. The input now takes the dialog width, anchors under it, and keeps field, typed text and OK centred inside the backing, footer included. The fixed client build is published to the local patch server (manifest 2026-12-26.2). Closed testing remains by invitation and nothing here is public yet.",
+  },
+  {
+    date: "2026-12-26",
     tag: "server",
     title: "Job changer in the Eden Group lobby",
     body: "The Friheim Job Changer now also stands in the Eden Group lobby (moc_para01 42,18), beside the entrance area and clear of the Warper and Kafra. It is the same NPC with the same rules as Prontera and Izlude: Renewal level requirements, all skill points spent, linear rebirth path, no free platinum skills, no job equipment, and baby classes need adoption. Deployed on Pure, Swift and Storm. Closed testing remains by invitation and nothing here is public yet.",
