@@ -10,6 +10,12 @@ import type { NewsItem } from "../lib/types";
 export const newsItems: NewsItem[] = [
   {
     date: "2026-12-26",
+    tag: "server",
+    title: "Job changer in the Eden Group lobby",
+    body: "The Friheim Job Changer now also stands in the Eden Group lobby (moc_para01 42,18), beside the entrance area and clear of the Warper and Kafra. It is the same NPC with the same rules as Prontera and Izlude: Renewal level requirements, all skill points spent, linear rebirth path, no free platinum skills, no job equipment, and baby classes need adoption. Deployed on Pure, Swift and Storm. Closed testing remains by invitation and nothing here is public yet.",
+  },
+  {
+    date: "2026-12-26",
     tag: "client",
     title: "Login background and logo no longer depend on the skin",
     body: "The Friheim login background and logo regressed to the game data background because both lived only in the Skin folder: when the Friheim skin was not picked or its folder was missing, the client fell back to the data bgi_temp.bmp. The dawn and aurora backgrounds, logo baked in, are now embedded in the client binary and show under every skin, the basic look included; another skin that ships its own variant still wins. The fixed client build is published to the local patch server (manifest 2026-12-26.1). Closed testing remains by invitation and nothing here is public yet.",
