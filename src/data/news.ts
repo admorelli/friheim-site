@@ -10,6 +10,12 @@ import type { NewsItem } from "../lib/types";
 export const newsItems: NewsItem[] = [
   {
     date: "2026-12-26",
+    tag: "client",
+    title: "Login background and logo no longer depend on the skin",
+    body: "The Friheim login background and logo regressed to the game data background because both lived only in the Skin folder: when the Friheim skin was not picked or its folder was missing, the client fell back to the data bgi_temp.bmp. The dawn and aurora backgrounds, logo baked in, are now embedded in the client binary and show under every skin, the basic look included; another skin that ships its own variant still wins. The fixed client build is published to the local patch server (manifest 2026-12-26.1). Closed testing remains by invitation and nothing here is public yet.",
+  },
+  {
+    date: "2026-12-26",
     tag: "server",
     title: "Healer blessing on Swift and Storm, not on Pure",
     body: "Healing at the city Healer stays free on every realm. On Swift and Storm the Healer now also offers the stock blessing - Increase AGI and Blessing at level 10 for four minutes - for zeny: 1,000 zeny on Swift and 5,000 zeny on Storm, scaled to each realm's drop rate. Pure does not offer it: at vanilla pace buffs stay the role of Acolytes, Priests and consumables. The blessing is bought with in-game zeny only, never real money. Closed testing remains by invitation and nothing here is public yet.",
