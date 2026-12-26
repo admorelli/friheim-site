@@ -10,6 +10,12 @@ import type { NewsItem } from "../lib/types";
 export const newsItems: NewsItem[] = [
   {
     date: "2026-12-26",
+    tag: "server",
+    title: "Server updates deploy beside the old server, nobody gets kicked",
+    body: "Restarting a realm to deploy an update used to disconnect whoever was playing. Updates now deploy blue/green: the new server starts beside the old one on the same realm database, the TLS gateway sends new logins to the new one without restarting itself, and sessions already in game stay on the old one until they log out. The old server is taken down only once it reaches zero characters; it is never killed with players on it, and the same account cannot enter the game on both generations at once. Pure, Swift and Storm all deploy this way from now on; the first switch happens at the next moment the realms are empty, so nobody testing right now is interrupted. Closed testing remains by invitation and nothing here is public yet.",
+  },
+  {
+    date: "2026-12-26",
     tag: "client",
     title: "NPC input box anchored to the dialog",
     body: "The Eden group-name input sat displaced under the dialog: its fixed size left the field and OK crossing the opaque backing over the translucent panel middle, with OK above the field centre and the typed name hanging below the field. The input now takes the dialog width, anchors under it, and keeps field, typed text and OK centred inside the backing, footer included. The fixed client build is published to the local patch server (manifest 2026-12-26.2). Closed testing remains by invitation and nothing here is public yet.",
