@@ -9,6 +9,12 @@ import type { NewsItem } from "../lib/types";
  * same date, tag, title and body in both places. */
 export const newsItems: NewsItem[] = [
   {
+    date: "2026-12-26",
+    tag: "server",
+    title: "A healer in every city",
+    body: "The stock rAthena healer NPC is now enabled on all three local realms: find the Healer in every city for a free full HP and SP restore. No buffs are included, so support classes keep their role. Closed testing remains by invitation and nothing here is public yet.",
+  },
+  {
     date: "2026-12-25",
     tag: "client",
     title: "Payon brushwood fences are no longer magenta",
