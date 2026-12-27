@@ -11,6 +11,12 @@ export const newsItems: NewsItem[] = [
   {
     date: "2026-12-27",
     tag: "server",
+    title: "Players get @commands, @help, free @go cities and /nav",
+    body: "A basic account could not list its commands or travel by command: @commands, @help and @go were only in the Super Player group. They are now normal player commands on Friheim, and @go warps free to its stock city list - @go prontera, @go 0, @help go for the full list - while @warp to anywhere stays GM-only and the Warper still covers fields and dungeons. The client also opens the navigation window for /nav and a bare /navi, and /nav prontera opens it already searching; /navi prontera 150/150 keeps working as before. Proven with a disposable basic account through the gateway: @commands lists 8 commands including go, @help go prints the city list, and @go prontera warps. Pure and Swift already run the new server generation blue/green and the client update is on the local patch server as 2026-12-27.1; Storm flips at the next moment its old generation drains to zero, so nobody playing is kicked. Closed testing remains by invitation and nothing here is public yet.",
+  },
+  {
+    date: "2026-12-27",
+    tag: "server",
     title: "Servers now drain natively during blue/green updates",
     body: "Blue/green deploys no longer rely only on the gateway counting connections. Each login, character and map server now knows its generation and state - active, draining or empty - and reports its own session count once per second, through an optional rAthena feature that is off by default upstream and enabled on Friheim. When routes flip to a new generation, the old one is marked draining: its login and character servers refuse fresh logins, existing sessions continue untouched including returning to character select, and it reports empty only when its sessions reach zero. The TLS gateway remains the edge for account tickets and realm routing, and its connection count still decides when the old container may stop. Pure and Swift already run the new generation; Storm flipped too, with the previous generation draining beside it until its last session logs out. Closed testing remains by invitation and nothing here is public yet.",
   },
