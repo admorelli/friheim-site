@@ -33,3 +33,64 @@ export interface ApiError {
   error: string;
   message: string;
 }
+
+/** Auction House contract (friheim-api src/AuctionHouse.cs).
+ * Item/card names are Gravity data and never shipped: IDs,
+ * refine, cards, grade and random options only. */
+export interface AhItemProps {
+  refine: number;
+  identified: boolean;
+  broken: boolean;
+  cards: number[];
+  grade: number;
+  options: { id: number; value: number; param: number }[];
+}
+
+export interface AhListing {
+  id: number;
+  mine: boolean;
+  sellerName: string;
+  itemId: number;
+  amount: number;
+  /** Zeny per unit. */
+  price: number;
+  props: AhItemProps;
+  status: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface AhOrder {
+  id: number;
+  mine: boolean;
+  buyerName: string;
+  itemId: number;
+  amount: number;
+  /** Zeny per unit; escrow = amount * price, held by the server. */
+  price: number;
+  escrow: number;
+  status: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface AhClaim {
+  id: number;
+  kind: "zeny" | "item";
+  zeny: number;
+  itemId: number;
+  amount: number;
+  props: AhItemProps;
+  note: string;
+  createdAt: string;
+}
+
+export interface AhHistoryEntry {
+  id: number;
+  kind: "buy" | "sell";
+  itemId: number;
+  amount: number;
+  price: number;
+  counterpart: string;
+  createdAt: string;
+}

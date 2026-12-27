@@ -75,9 +75,30 @@ import Base from "../layouts/Base.astro";
         <p class="muted">Active panel sessions. Password change, email and 2FA arrive with beta registration.</p>
         <ul id="dash-sessions"></ul>
       </div>
-      <div class="card">
-        <h2>Auction House</h2>
-        <p class="muted" id="dash-ah">The Auction House is not open yet. It will replace vending once the authoritative server supports it — no fake listings here.</p>
+      <div class="card" id="ah-card">
+        <h2 id="ah-title">Auction House</h2>
+        <p class="muted">One storefront for your whole account, per server: fixed-price listings and buy orders with zeny escrow, sales while you are offline, 5% sale tax, listings and orders last 7 days. Item names are shown in game; here you see the item ID, refine, cards, grade and random options — search by item ID or seller/buyer name.</p>
+        <div class="ah-tabs" role="group" aria-label="Auction House section">
+          <button class="ah-tab" type="button" data-ah-tab="browse" aria-pressed="true">Browse / Search</button>
+          <button class="ah-tab" type="button" data-ah-tab="orders" aria-pressed="false">Buy Orders</button>
+          <button class="ah-tab" type="button" data-ah-tab="mine" aria-pressed="false">Mine</button>
+          <button class="ah-tab" type="button" data-ah-tab="claims" aria-pressed="false">Claims</button>
+          <button class="ah-tab" type="button" data-ah-tab="history" aria-pressed="false">History</button>
+        </div>
+        <form id="ah-search-form" class="ah-search">
+          <label>Search
+            <input id="ah-q" type="search" maxlength="64" placeholder="Item ID or seller / buyer name" />
+          </label>
+          <button class="btn-secondary" type="submit">Search</button>
+          <button class="btn-secondary" type="button" id="ah-refresh">Refresh</button>
+        </form>
+        <label class="ah-payer">Paying character for website purchases (must be logged out of the game)
+          <select id="ah-payer"></select>
+        </label>
+        <p class="muted" id="ah-payer-note"></p>
+        <p id="ah-message" role="status"></p>
+        <div id="ah-content"><p class="muted">Loading the Auction House…</p></div>
+        <p class="muted">Buying and cancelling here are safe escrow trades: a bought item and sale proceeds wait under Claims. Listing an item, creating a buy order, selling into a buy order and collecting claims need your live inventory, so those stay in game — <span class="mono">@ah list</span>, <span class="mono">@ah orders</span>, <span class="mono">@ah claims</span> (or an Auction House broker).</p>
       </div>
     </section>
   </div></main>
@@ -101,6 +122,7 @@ import Base from "../layouts/Base.astro";
         history.replaceState(null, "", "?realm=" + realm);
         syncRealmTabs();
         loadCharacters();
+        if (!$("panel-dashboard").hidden) loadAh();
       });
     });
     syncRealmTabs();
@@ -213,7 +235,7 @@ import Base from "../layouts/Base.astro";
         ? sessionList.map((s) =>
             `<li>${s.current ? "This session" : "Session"} · ${esc(s.ip || "local")} · expires ${esc(s.expiresAt)}</li>`).join("")
         : "<li>Sessions unavailable right now.</li>";
-      api("/api/ah/listings").catch((e) => { $("dash-ah").textContent = e.message; });
+      loadAh();
     }
     $("login-form").addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -323,6 +345,232 @@ import Base from "../layouts/Base.astro";
         const err = $("sso-error"); err.textContent = e.message; err.hidden = false;
       }
     });
+
+    // ---- Auction House (graphical panel, Allan 2026-12-27) ----
+    // Same escrow market as in game, per realm, through the API
+    // only. Buy/cancel are real escrow trades; listing, buy-order
+    // creation, selling into an order and collecting claims stay
+    // in game (@ah list / orders / claims) and the UI says so.
+    let ahTab = "browse";
+    let ahCharacters = [];
+    const fmtZ = (n) => Number(n || 0).toLocaleString("en-US") + "z";
+    const fmtDate = (iso) => {
+      const d = new Date(iso);
+      return isNaN(d) ? "" : d.toLocaleString("en-GB",
+        { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    };
+    function ahItemLabel(itemId, props) {
+      let label = (props && props.refine > 0 ? "+" + props.refine + " " : "") +
+        "Item #" + itemId;
+      if (props && props.grade > 0) label += " · grade " + props.grade;
+      return label;
+    }
+    function ahPropsText(props) {
+      if (!props) return "";
+      const bits = [];
+      if (props.cards && props.cards.length)
+        bits.push("cards " + props.cards.map((c) => "#" + c).join(", "));
+      if (props.options && props.options.length)
+        bits.push("options " + props.options.map((o) =>
+          "#" + o.id + " +" + o.value).join(", "));
+      if (!props.identified) bits.push("unidentified");
+      if (props.broken) bits.push("broken");
+      return bits.join(" · ");
+    }
+    function ahMessage(text, isError) {
+      const el = $("ah-message");
+      el.textContent = text || "";
+      el.style.color = isError ? "var(--friheim-error)" : "var(--friheim-success)";
+    }
+    function ahEmpty(text) {
+      return `<p class="muted">${esc(text)}</p>`;
+    }
+    function ahListingRow(l) {
+      const props = ahPropsText(l.props);
+      const action = l.mine
+        ? `<button class="btn-secondary" type="button" data-ah-cancel-listing="${l.id}">Cancel listing</button>`
+        : `<label>Qty <input type="number" min="1" max="${l.amount}" value="1" data-ah-qty="${l.id}" /></label>
+           <button class="btn-play" type="button" data-ah-buy="${l.id}" data-item="${l.itemId}" data-price="${l.price}">Buy</button>`;
+      return `<div class="ah-row">
+        <div class="ah-main"><strong>${esc(ahItemLabel(l.itemId, l.props))}</strong> × ${l.amount}
+          <span class="ah-price num">${fmtZ(l.price)} each</span>
+          <div class="muted">${l.mine ? "Your listing" : "Seller " + esc(l.sellerName)} · expires ${esc(fmtDate(l.expiresAt))}${props ? " · " + esc(props) : ""}</div>
+        </div>
+        <div class="ah-actions">${action}</div>
+      </div>`;
+    }
+    function ahOrderRow(o) {
+      const action = o.mine
+        ? `<button class="btn-secondary" type="button" data-ah-cancel-order="${o.id}">Cancel order</button>`
+        : `<span class="muted">Sell into it in game: <span class="mono">@ah orders</span></span>`;
+      return `<div class="ah-row">
+        <div class="ah-main"><strong>Item #${o.itemId}</strong> wants × ${o.amount}
+          <span class="ah-price num">${fmtZ(o.price)} each</span>
+          <div class="muted">${o.mine ? "Your buy order" : "Buyer " + esc(o.buyerName)} · escrow ${fmtZ(o.escrow)} · expires ${esc(fmtDate(o.expiresAt))}</div>
+        </div>
+        <div class="ah-actions">${action}</div>
+      </div>`;
+    }
+    function ahSyncPayer() {
+      const select = $("ah-payer");
+      const previous = select.value;
+      select.innerHTML = ahCharacters.length
+        ? ahCharacters.map((c) =>
+            `<option value="${c.charId}"${c.online ? " disabled" : ""}>${esc(c.name)} — ${fmtZ(c.zeny)}${c.online ? " (online)" : ""}</option>`).join("")
+        : `<option value="">No characters on this server yet</option>`;
+      if (previous && ahCharacters.some((c) => String(c.charId) === previous && !c.online))
+        select.value = previous;
+      const offline = ahCharacters.filter((c) => !c.online);
+      $("ah-payer-note").textContent = ahCharacters.length === 0
+        ? "Enter this server in game once to create a character before buying."
+        : offline.length === 0
+          ? "All your characters on this server are online: log one out to buy from the website, or buy in game with @ah."
+          : "The bought item waits under Claims; collect it in game with @ah claims.";
+    }
+    async function loadAh() {
+      const selected = realm;
+      $("ah-title").textContent = "Auction House — Midgard " + realmName(selected);
+      document.querySelectorAll("[data-ah-tab]").forEach(function (tab) {
+        tab.setAttribute("aria-pressed", String(tab.dataset.ahTab === ahTab));
+      });
+      $("ah-content").innerHTML = ahEmpty("Loading…");
+      const q = encodeURIComponent($("ah-q").value.trim());
+      const paths = {
+        browse: "/api/ah/listings?realm=" + selected + "&q=" + q,
+        orders: "/api/ah/orders?realm=" + selected + "&q=" + q,
+        mine: "/api/ah/mine?realm=" + selected,
+        claims: "/api/ah/claims?realm=" + selected,
+        history: "/api/ah/history?realm=" + selected + "&limit=50",
+      };
+      try {
+        const [body, chars] = await Promise.all([
+          api(paths[ahTab]),
+          api("/api/ah/characters?realm=" + selected).catch(() => null),
+        ]);
+        if (selected !== realm) return;
+        ahCharacters = (chars && chars.characters) || [];
+        ahSyncPayer();
+        if (body.provisioned === false && ahTab !== "browse" && ahTab !== "orders") {
+          $("ah-content").innerHTML = ahEmpty(
+            "You have not entered Midgard " + realmName(selected) +
+            " yet. Enter it in game once, then your listings, claims and history appear here.");
+          return;
+        }
+        if (ahTab === "browse") {
+          $("ah-content").innerHTML = body.items.length
+            ? body.items.map(ahListingRow).join("") +
+              `<p class="muted">${body.total} active listing(s), cheapest first. To list your own items, use @ah list in game.</p>`
+            : ahEmpty("No listings match. Listings appear here as soon as players list items in game (@ah list).");
+        } else if (ahTab === "orders") {
+          $("ah-content").innerHTML = body.items.length
+            ? body.items.map(ahOrderRow).join("") +
+              `<p class="muted">${body.total} active buy order(s), highest price first. Create or sell into buy orders in game with @ah orders.</p>`
+            : ahEmpty("No buy orders match. Create one in game with @ah orders; its zeny is escrowed up front.");
+        } else if (ahTab === "mine") {
+          $("ah-content").innerHTML =
+            "<h3>My listings</h3>" + (body.listings.length
+              ? body.listings.map(ahListingRow).join("")
+              : ahEmpty("No active listings. List items in game with @ah list (up to 20).")) +
+            "<h3>My buy orders</h3>" + (body.orders.length
+              ? body.orders.map(ahOrderRow).join("")
+              : ahEmpty("No active buy orders. Create one in game with @ah orders (up to 20)."));
+        } else if (ahTab === "claims") {
+          $("ah-content").innerHTML = body.items.length
+            ? body.items.map((c) => `<div class="ah-row"><div class="ah-main">${
+                c.kind === "zeny"
+                  ? `<strong>${fmtZ(c.zeny)}</strong>`
+                  : `<strong>${esc(ahItemLabel(c.itemId, c.props))}</strong> × ${c.amount}`
+              }<div class="muted">${esc(c.note)} · ${esc(fmtDate(c.createdAt))}</div></div></div>`).join("") +
+              `<p class="muted">Collect everything in game with <span class="mono">@ah claims</span> — claims are delivered to the character you are playing.</p>`
+            : ahEmpty("Nothing to claim. Sale proceeds, expired listings/orders and filled buy orders wait here.");
+        } else {
+          $("ah-content").innerHTML = body.items.length
+            ? body.items.map((h) => `<div class="ah-row"><div class="ah-main">
+                <strong>${h.kind === "buy" ? "Bought" : "Sold"} Item #${h.itemId}</strong> × ${h.amount}
+                <span class="ah-price num">${fmtZ(h.price)} each</span>
+                <div class="muted">${h.kind === "buy" ? "from" : "to"} ${esc(h.counterpart)} · ${esc(fmtDate(h.createdAt))}</div>
+              </div></div>`).join("")
+            : ahEmpty("No trades yet on this server.");
+        }
+      } catch (e) {
+        if (selected !== realm) return;
+        if (e.status === 401) {
+          $("panel-dashboard").hidden = true;
+          $("panel-login").hidden = false;
+          return;
+        }
+        $("ah-content").innerHTML = ahEmpty(
+          "The Auction House could not be loaded for Midgard " + realmName(selected) +
+          ". " + e.message);
+      }
+    }
+    document.querySelectorAll("[data-ah-tab]").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        ahTab = tab.dataset.ahTab;
+        ahMessage("");
+        loadAh();
+      });
+    });
+    $("ah-search-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (ahTab !== "browse" && ahTab !== "orders") ahTab = "browse";
+      loadAh();
+    });
+    $("ah-refresh").addEventListener("click", function () { loadAh(); });
+    $("ah-content").addEventListener("click", async function (event) {
+      const buy = event.target.closest("[data-ah-buy]");
+      const cancelListing = event.target.closest("[data-ah-cancel-listing]");
+      const cancelOrder = event.target.closest("[data-ah-cancel-order]");
+      try {
+        if (buy) {
+          const id = buy.dataset.ahBuy;
+          const qtyInput = document.querySelector('[data-ah-qty="' + id + '"]');
+          const quantity = Number(qtyInput && qtyInput.value);
+          const payer = ahCharacters.find((c) => String(c.charId) === $("ah-payer").value);
+          if (!payer || payer.online) {
+            ahMessage("Choose an offline paying character first (log it out of the game).", true);
+            return;
+          }
+          if (!Number.isInteger(quantity) || quantity < 1) {
+            ahMessage("Choose a valid quantity.", true);
+            return;
+          }
+          const total = quantity * Number(buy.dataset.price);
+          if (!confirm("Buy " + quantity + " × Item #" + buy.dataset.item + " for " +
+              fmtZ(total) + ", paid by " + payer.name + " on Midgard " + realmName(realm) +
+              "? The item waits under Claims (@ah claims in game).")) return;
+          buy.disabled = true;
+          const result = await api("/api/ah/listings/" + id + "/buy?realm=" + realm, {
+            method: "POST", headers,
+            body: JSON.stringify({ charId: payer.charId, quantity }),
+          });
+          ahMessage("Bought " + result.quantity + " × Item #" + result.itemId + " for " +
+            fmtZ(result.total) + ". Collect it in game with @ah claims.");
+          await loadAh();
+        } else if (cancelListing) {
+          if (!confirm("Cancel this listing? The items return under Claims (@ah claims in game).")) return;
+          cancelListing.disabled = true;
+          await api("/api/ah/listings/" + cancelListing.dataset.ahCancelListing +
+            "/cancel?realm=" + realm, { method: "POST", headers });
+          ahMessage("Listing cancelled. The items wait under Claims.");
+          ahTab = "mine";
+          await loadAh();
+        } else if (cancelOrder) {
+          if (!confirm("Cancel this buy order? The escrowed zeny returns under Claims (@ah claims in game).")) return;
+          cancelOrder.disabled = true;
+          const result = await api("/api/ah/orders/" + cancelOrder.dataset.ahCancelOrder +
+            "/cancel?realm=" + realm, { method: "POST", headers });
+          ahMessage("Buy order cancelled. " + fmtZ(result.escrowReturned) +
+            " waits under Claims.");
+          ahTab = "mine";
+          await loadAh();
+        }
+      } catch (e) {
+        ahMessage(e.message, true);
+        loadAh();
+      }
+    });
+
     loadDashboard().catch((e) => {
       /* 401 = not signed in, login form stays quietly. Anything else
          means the account service is unreachable: say so honestly. */
