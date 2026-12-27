@@ -10,6 +10,12 @@ import type { NewsItem } from "../lib/types";
 export const newsItems: NewsItem[] = [
   {
     date: "2026-12-27",
+    tag: "client",
+    title: "Aggressive target snap gets a slider",
+    body: "Targeting no longer demands pixel-perfect aim. A new Target snap slider in Game Settings > Extras controls how far beyond a target's clickable area the pointer may be and still select the nearest monster, item, NPC, skill unit or companion target: 0 px restores exact picking, the default is an aggressive 96 px, and the maximum is 192 px. Hover names, clicks, taming, companion orders, skill aim and the snapped cursor all use the same chosen target, while an exact hit keeps the original priority rules. The value is saved with the other graphics settings. The update is on the local patch server as 2026-12-27.7; close and reopen the launcher to pick it up. Closed testing remains by invitation and nothing here is public yet.",
+  },
+  {
+    date: "2026-12-27",
     tag: "server",
     title: "Auction House opens: one storefront per account, buy orders, offline sales",
     body: "Friheim's Auction House is live on all three realms, replacing alt vending. Type /ah (or @ah, or talk to an Auction House broker in Prontera, Izlude, Geffen, Payon, Morocc, Alberta, Aldebaran or the Eden lobby) to browse and search fixed-price listings, list items from your inventory, create buy orders with zeny escrow, sell into other players' buy orders, and collect proceeds, returns and filled orders under Claims - sales and fills keep working while you are offline, and everything is tied to your account, not one character. Listings keep refine, cards, grade and random options; equipped, bound and expiring items cannot be listed. Listings and buy orders last 7 days, then return through Claims. A 5% tax on each sale is the zeny sink. The server is authoritative for items, zeny and escrow: the client only sends intents (/ah search <name>, /ah list, /ah orders, /ah claims), and stock is decremented atomically so two buyers cannot take the same item, including across blue/green generations. Deployed blue/green on Pure, Swift and Storm with clean map logs; the client update is on the local patch server as 2026-12-27.6 - close and reopen the launcher. Closed testing remains by invitation and nothing here is public yet.",
