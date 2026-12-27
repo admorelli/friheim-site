@@ -244,7 +244,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   color: var(--friheim-navy-950); border-color: var(--friheim-gold-500); font-weight: 800; }
 .ah-search { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 10px 0; }
 .ah-search label, .ah-payer { display: grid; gap: 6px; font-weight: 700; }
-.ah-search input, .ah-payer select, .ah-actions input {
+.ah-search input, .ah-search select, .ah-payer select, .ah-actions input {
   min-height: 48px; padding: 0 14px; border-radius: var(--friheim-radius-btn);
   background: var(--friheim-surface); color: var(--friheim-text);
   border: 1px solid var(--friheim-border); font: inherit; }

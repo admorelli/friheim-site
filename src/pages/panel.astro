@@ -77,7 +77,7 @@ import Base from "../layouts/Base.astro";
       </div>
       <div class="card" id="ah-card">
         <h2 id="ah-title">Auction House</h2>
-        <p class="muted">One storefront for your whole account, per server: fixed-price listings and buy orders with zeny escrow, sales while you are offline, 5% sale tax, listings and orders last 7 days. Item names are shown in game; here you see the item ID, refine, cards, grade and random options — search by item ID or seller/buyer name.</p>
+        <p class="muted">One storefront for your whole account, per server: fixed-price listings and buy orders priced in zeny, barter items, episode coins/tokens and other valuables, Blessings, or credits earned through gameplay — cosmetics stay in their own separate segment, and nothing here is pay-to-win. Sales while you are offline, 5% sale tax, listings and orders last 7 days. Item names are shown in game; here you see the item ID, refine, cards, grade and random options — search by item ID or seller/buyer name, and filter by price unit.</p>
         <div class="ah-tabs" role="group" aria-label="Auction House section">
           <button class="ah-tab" type="button" data-ah-tab="browse" aria-pressed="true">Browse / Search</button>
           <button class="ah-tab" type="button" data-ah-tab="orders" aria-pressed="false">Buy Orders</button>
@@ -89,16 +89,30 @@ import Base from "../layouts/Base.astro";
           <label>Search
             <input id="ah-q" type="search" maxlength="64" placeholder="Item ID or seller / buyer name" />
           </label>
+          <label>Price unit
+            <select id="ah-currency">
+              <option value="">All units</option>
+              <option value="zeny">Zeny</option>
+              <option value="barter">Barter items</option>
+              <option value="episode">Episode coins / tokens</option>
+              <option value="episode-coin">Episode coins</option>
+              <option value="episode-token">Episode tokens</option>
+              <option value="valuable">Valuables</option>
+              <option value="blessings">Blessings</option>
+              <option value="credits">Credits (earned in game)</option>
+              <option value="cosmetics">Cosmetics (separate)</option>
+            </select>
+          </label>
           <button class="btn-secondary" type="submit">Search</button>
           <button class="btn-secondary" type="button" id="ah-refresh">Refresh</button>
         </form>
-        <label class="ah-payer">Paying character for website purchases (must be logged out of the game)
+        <label class="ah-payer">Paying character for zeny website purchases (must be logged out of the game; other units are bought in game)
           <select id="ah-payer"></select>
         </label>
         <p class="muted" id="ah-payer-note"></p>
         <p id="ah-message" role="status"></p>
         <div id="ah-content"><p class="muted">Loading the Auction House…</p></div>
-        <p class="muted">Buying and cancelling here are safe escrow trades: a bought item and sale proceeds wait under Claims. Listing an item, creating a buy order, selling into a buy order and collecting claims need your live inventory, so those stay in game — <span class="mono">@ah list</span>, <span class="mono">@ah orders</span>, <span class="mono">@ah claims</span> (or an Auction House broker).</p>
+        <p class="muted">Buying with zeny and cancelling here are safe escrow trades: a bought item and sale proceeds wait under Claims. Prices in barter items, episode coins/tokens, valuables, Blessings or credits are shown and filtered here but paid in game, where your live inventory and credit balance are checked — the same goes for listing an item, creating a buy order, selling into a buy order and collecting claims: <span class="mono">@ah list</span>, <span class="mono">@ah orders</span>, <span class="mono">@ah claims</span> (or an Auction House broker). Credits are earned through gameplay, never bought power, and cosmetics stay separate.</p>
       </div>
     </section>
   </div></main>
@@ -354,6 +368,58 @@ import Base from "../layouts/Base.astro";
     let ahTab = "browse";
     let ahCharacters = [];
     const fmtZ = (n) => Number(n || 0).toLocaleString("en-US") + "z";
+    const fmtNum = (n) => Number(n || 0).toLocaleString("en-US");
+    // Multi-unit prices: the API row carries its currency; a
+    // legacy row without one is zeny. Unknown/extensible unit
+    // ids (new episode coins/tokens) render from their label.
+    function ahCurrency(row) {
+      const c = row && row.currency;
+      if (c && c.id) return c;
+      return { id: "zeny", kind: "zeny", label: "Zeny", itemId: null,
+        webBuy: true, inGameOnly: false };
+    }
+    function ahUnitLabel(c) {
+      if (c.id === "zeny") return "zeny";
+      if (c.kind === "barter")
+        return "× Item #" + (c.itemId || "?") + " (barter)";
+      return c.label || c.id;
+    }
+    function fmtPrice(price, row) {
+      const c = ahCurrency(row);
+      return c.id === "zeny" ? fmtZ(price)
+        : fmtNum(price) + " " + ahUnitLabel(c);
+    }
+    function ahSegmentTag(row) {
+      return row && row.segment === "cosmetic" ? " · Cosmetics" : "";
+    }
+    function ahWebBuy(row) {
+      const c = ahCurrency(row);
+      return c.id === "zeny" && c.webBuy !== false;
+    }
+    // Extend the filter with units the API catalog/rows report,
+    // so a new episode coin/token is filterable without a
+    // site rebuild. Static family options stay first.
+    function ahExtendCurrencyFilter(body) {
+      const select = $("ah-currency");
+      if (!select || !body) return;
+      const seen = new Set([...select.options].map((o) => o.value));
+      const add = (id, label) => {
+        if (!id || seen.has(id)) return;
+        seen.add(id);
+        const opt = document.createElement("option");
+        opt.value = id; opt.textContent = label || id;
+        select.appendChild(opt);
+      };
+      (body.currencies || []).forEach((c) => {
+        if (c && c.id && c.id !== "barter") add(c.id, c.label);
+      });
+      const rows = [].concat(body.items || [], body.listings || [],
+        body.orders || []);
+      rows.forEach((r) => {
+        const c = ahCurrency(r);
+        if (c.id !== "zeny") add(c.id, ahUnitLabel(c));
+      });
+    }
     const fmtDate = (iso) => {
       const d = new Date(iso);
       return isNaN(d) ? "" : d.toLocaleString("en-GB",
@@ -389,24 +455,28 @@ import Base from "../layouts/Base.astro";
       const props = ahPropsText(l.props);
       const action = l.mine
         ? `<button class="btn-secondary" type="button" data-ah-cancel-listing="${l.id}">Cancel listing</button>`
-        : `<label>Qty <input type="number" min="1" max="${l.amount}" value="1" data-ah-qty="${l.id}" /></label>
-           <button class="btn-play" type="button" data-ah-buy="${l.id}" data-item="${l.itemId}" data-price="${l.price}">Buy</button>`;
+        : ahWebBuy(l)
+          ? `<label>Qty <input type="number" min="1" max="${l.amount}" value="1" data-ah-qty="${l.id}" /></label>
+             <button class="btn-play" type="button" data-ah-buy="${l.id}" data-item="${l.itemId}" data-price="${l.price}">Buy</button>`
+          : `<span class="muted">Buy in game: <span class="mono">@ah</span> (${esc(ahUnitLabel(ahCurrency(l)))} is checked live)</span>`;
       return `<div class="ah-row">
         <div class="ah-main"><strong>${esc(ahItemLabel(l.itemId, l.props))}</strong> × ${l.amount}
-          <span class="ah-price num">${fmtZ(l.price)} each</span>
-          <div class="muted">${l.mine ? "Your listing" : "Seller " + esc(l.sellerName)} · expires ${esc(fmtDate(l.expiresAt))}${props ? " · " + esc(props) : ""}</div>
+          <span class="ah-price num">${esc(fmtPrice(l.price, l))} each</span>
+          <div class="muted">${l.mine ? "Your listing" : "Seller " + esc(l.sellerName)} · expires ${esc(fmtDate(l.expiresAt))}${esc(ahSegmentTag(l))}${props ? " · " + esc(props) : ""}</div>
         </div>
         <div class="ah-actions">${action}</div>
       </div>`;
     }
     function ahOrderRow(o) {
       const action = o.mine
-        ? `<button class="btn-secondary" type="button" data-ah-cancel-order="${o.id}">Cancel order</button>`
+        ? ahWebBuy(o)
+          ? `<button class="btn-secondary" type="button" data-ah-cancel-order="${o.id}">Cancel order</button>`
+          : `<span class="muted">Cancel in game: <span class="mono">@ah orders</span> (escrow is ${esc(ahUnitLabel(ahCurrency(o)))})</span>`
         : `<span class="muted">Sell into it in game: <span class="mono">@ah orders</span></span>`;
       return `<div class="ah-row">
         <div class="ah-main"><strong>Item #${o.itemId}</strong> wants × ${o.amount}
-          <span class="ah-price num">${fmtZ(o.price)} each</span>
-          <div class="muted">${o.mine ? "Your buy order" : "Buyer " + esc(o.buyerName)} · escrow ${fmtZ(o.escrow)} · expires ${esc(fmtDate(o.expiresAt))}</div>
+          <span class="ah-price num">${esc(fmtPrice(o.price, o))} each</span>
+          <div class="muted">${o.mine ? "Your buy order" : "Buyer " + esc(o.buyerName)} · escrow ${esc(fmtPrice(o.escrow, o))} · expires ${esc(fmtDate(o.expiresAt))}${esc(ahSegmentTag(o))}</div>
         </div>
         <div class="ah-actions">${action}</div>
       </div>`;
@@ -435,12 +505,14 @@ import Base from "../layouts/Base.astro";
       });
       $("ah-content").innerHTML = ahEmpty("Loading…");
       const q = encodeURIComponent($("ah-q").value.trim());
+      const unit = encodeURIComponent($("ah-currency").value || "");
+      const unitParam = unit ? "&currency=" + unit : "";
       const paths = {
-        browse: "/api/ah/listings?realm=" + selected + "&q=" + q,
-        orders: "/api/ah/orders?realm=" + selected + "&q=" + q,
-        mine: "/api/ah/mine?realm=" + selected,
+        browse: "/api/ah/listings?realm=" + selected + "&q=" + q + unitParam,
+        orders: "/api/ah/orders?realm=" + selected + "&q=" + q + unitParam,
+        mine: "/api/ah/mine?realm=" + selected + unitParam,
         claims: "/api/ah/claims?realm=" + selected,
-        history: "/api/ah/history?realm=" + selected + "&limit=50",
+        history: "/api/ah/history?realm=" + selected + "&limit=50" + unitParam,
       };
       try {
         const [body, chars] = await Promise.all([
@@ -450,6 +522,7 @@ import Base from "../layouts/Base.astro";
         if (selected !== realm) return;
         ahCharacters = (chars && chars.characters) || [];
         ahSyncPayer();
+        ahExtendCurrencyFilter(body);
         if (body.provisioned === false && ahTab !== "browse" && ahTab !== "orders") {
           $("ah-content").innerHTML = ahEmpty(
             "You have not entered Midgard " + realmName(selected) +
@@ -460,12 +533,12 @@ import Base from "../layouts/Base.astro";
           $("ah-content").innerHTML = body.items.length
             ? body.items.map(ahListingRow).join("") +
               `<p class="muted">${body.total} active listing(s), cheapest first. To list your own items, use @ah list in game.</p>`
-            : ahEmpty("No listings match. Listings appear here as soon as players list items in game (@ah list).");
+            : ahEmpty("No listings match this unit. Listings appear here as soon as players list items in game (@ah list).");
         } else if (ahTab === "orders") {
           $("ah-content").innerHTML = body.items.length
             ? body.items.map(ahOrderRow).join("") +
               `<p class="muted">${body.total} active buy order(s), highest price first. Create or sell into buy orders in game with @ah orders.</p>`
-            : ahEmpty("No buy orders match. Create one in game with @ah orders; its zeny is escrowed up front.");
+            : ahEmpty("No buy orders match this unit. Create one in game with @ah orders; its price unit is escrowed up front.");
         } else if (ahTab === "mine") {
           $("ah-content").innerHTML =
             "<h3>My listings</h3>" + (body.listings.length
@@ -477,18 +550,18 @@ import Base from "../layouts/Base.astro";
         } else if (ahTab === "claims") {
           $("ah-content").innerHTML = body.items.length
             ? body.items.map((c) => `<div class="ah-row"><div class="ah-main">${
-                c.kind === "zeny"
-                  ? `<strong>${fmtZ(c.zeny)}</strong>`
-                  : `<strong>${esc(ahItemLabel(c.itemId, c.props))}</strong> × ${c.amount}`
-              }<div class="muted">${esc(c.note)} · ${esc(fmtDate(c.createdAt))}</div></div></div>`).join("") +
+                c.kind === "item"
+                  ? `<strong>${esc(ahItemLabel(c.itemId, c.props))}</strong> × ${c.amount}`
+                  : `<strong>${esc(fmtPrice(c.currencyAmount ?? c.zeny, c))}</strong>`
+              }<div class="muted">${esc(c.note)} · ${esc(fmtDate(c.createdAt))}${esc(ahSegmentTag(c))}</div></div></div>`).join("") +
               `<p class="muted">Collect everything in game with <span class="mono">@ah claims</span> — claims are delivered to the character you are playing.</p>`
             : ahEmpty("Nothing to claim. Sale proceeds, expired listings/orders and filled buy orders wait here.");
         } else {
           $("ah-content").innerHTML = body.items.length
             ? body.items.map((h) => `<div class="ah-row"><div class="ah-main">
                 <strong>${h.kind === "buy" ? "Bought" : "Sold"} Item #${h.itemId}</strong> × ${h.amount}
-                <span class="ah-price num">${fmtZ(h.price)} each</span>
-                <div class="muted">${h.kind === "buy" ? "from" : "to"} ${esc(h.counterpart)} · ${esc(fmtDate(h.createdAt))}</div>
+                <span class="ah-price num">${esc(fmtPrice(h.price, h))} each</span>
+                <div class="muted">${h.kind === "buy" ? "from" : "to"} ${esc(h.counterpart)} · ${esc(fmtDate(h.createdAt))}${esc(ahSegmentTag(h))}</div>
               </div></div>`).join("")
             : ahEmpty("No trades yet on this server.");
         }
@@ -517,6 +590,7 @@ import Base from "../layouts/Base.astro";
       loadAh();
     });
     $("ah-refresh").addEventListener("click", function () { loadAh(); });
+    $("ah-currency").addEventListener("change", function () { loadAh(); });
     $("ah-content").addEventListener("click", async function (event) {
       const buy = event.target.closest("[data-ah-buy]");
       const cancelListing = event.target.closest("[data-ah-cancel-listing]");

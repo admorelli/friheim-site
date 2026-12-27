@@ -80,6 +80,19 @@ Auction House is part of the panel, so the devlog/Pages build
 prunes it with the rest of the panel — no sign-in, form or
 authenticated Auction House ever reaches Pages.
 
+Prices are multi-unit (Allan, 2026-12-27): zeny, barter items
+(quantity of item #id), episode coins/tokens and other
+valuables, Blessings, and credits earned through gameplay;
+cosmetics are a separate segment and nothing is pay-to-win.
+The panel shows each row's unit and filters by it
+(`?currency=` on the API; the filter also learns new unit ids
+from the API catalog/rows, so a new episode coin needs no site
+rebuild). Only zeny can be bought or have buy-order escrow
+cancelled on the website today; other units are paid/cancelled
+in game where the live inventory/credit balance is checked,
+and the panel says so per row. Cancelling a listing works for
+every unit.
+
 ## Two build modes
 
 One codebase, two builds (Allan, 2026-12-25):

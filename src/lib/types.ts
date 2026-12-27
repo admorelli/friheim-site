@@ -36,7 +36,21 @@ export interface ApiError {
 
 /** Auction House contract (friheim-api src/AuctionHouse.cs).
  * Item/card names are Gravity data and never shipped: IDs,
- * refine, cards, grade and random options only. */
+ * refine, cards, grade and random options only.
+ * Multi-unit prices (Allan, 2026-12-27): zeny, barter items,
+ * episode coins/tokens and other valuables, Blessings, credits
+ * earned in game; cosmetics are a separate segment. The unit
+ * catalog is extensible — unknown ids render/filter as-is.
+ * Only zeny is webBuy today; other units trade in game. */
+export interface AhCurrency {
+  id: string;
+  kind: string;
+  label: string;
+  itemId: number | null;
+  webBuy: boolean;
+  inGameOnly: boolean;
+}
+export type AhSegment = "standard" | "cosmetic";
 export interface AhItemProps {
   refine: number;
   identified: boolean;
@@ -52,8 +66,10 @@ export interface AhListing {
   sellerName: string;
   itemId: number;
   amount: number;
-  /** Zeny per unit. */
+  /** Amount of `currency` per unit. */
   price: number;
+  currency: AhCurrency;
+  segment: AhSegment;
   props: AhItemProps;
   status: string;
   createdAt: string;
@@ -66,8 +82,10 @@ export interface AhOrder {
   buyerName: string;
   itemId: number;
   amount: number;
-  /** Zeny per unit; escrow = amount * price, held by the server. */
+  /** Amount of `currency` per unit; escrow = amount * price. */
   price: number;
+  currency: AhCurrency;
+  segment: AhSegment;
   escrow: number;
   status: string;
   createdAt: string;
@@ -76,10 +94,14 @@ export interface AhOrder {
 
 export interface AhClaim {
   id: number;
-  kind: "zeny" | "item";
+  kind: string;
   zeny: number;
   itemId: number;
   amount: number;
+  currency: AhCurrency;
+  segment: AhSegment;
+  /** Quantity of the unit waiting (zeny column or amount). */
+  currencyAmount: number;
   props: AhItemProps;
   note: string;
   createdAt: string;
@@ -91,6 +113,8 @@ export interface AhHistoryEntry {
   itemId: number;
   amount: number;
   price: number;
+  currency: AhCurrency;
+  segment: AhSegment;
   counterpart: string;
   createdAt: string;
 }

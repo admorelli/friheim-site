@@ -45,6 +45,12 @@ pages, identity tokens, and a tiny JS island for live status/news.
   Listing, buy-order creation, selling into an order and claim
   collection stay in game (`@ah ...`): say so honestly, never
   fake them. Item names are Gravity data: show IDs/properties.
+  Multi-unit prices (Allan, 2026-12-27): zeny, barter items,
+  episode coins/tokens/valuables, Blessings, credits earned in
+  game; cosmetics a separate segment, never pay-to-win. Show
+  each row's unit, filter by `?currency=`, learn new unit ids
+  from the API catalog/rows. Only zeny buy / zeny buy-order
+  cancel on the website; other units in game, said per row.
 - XP rates are fixed per server and set by Friheim (Allan,
   2026-12-25): players choose the server, never a rate. Design
   ranges are internal — never publish them as a player choice or
