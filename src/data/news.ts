@@ -10,6 +10,12 @@ import type { NewsItem } from "../lib/types";
 export const newsItems: NewsItem[] = [
   {
     date: "2026-12-27",
+    tag: "server",
+    title: "Auction House opens: one storefront per account, buy orders, offline sales",
+    body: "Friheim's Auction House is live on all three realms, replacing alt vending. Type /ah (or @ah, or talk to an Auction House broker in Prontera, Izlude, Geffen, Payon, Morocc, Alberta, Aldebaran or the Eden lobby) to browse and search fixed-price listings, list items from your inventory, create buy orders with zeny escrow, sell into other players' buy orders, and collect proceeds, returns and filled orders under Claims - sales and fills keep working while you are offline, and everything is tied to your account, not one character. Listings keep refine, cards, grade and random options; equipped, bound and expiring items cannot be listed. Listings and buy orders last 7 days, then return through Claims. A 5% tax on each sale is the zeny sink. The server is authoritative for items, zeny and escrow: the client only sends intents (/ah search <name>, /ah list, /ah orders, /ah claims), and stock is decremented atomically so two buyers cannot take the same item, including across blue/green generations. Deployed blue/green on Pure, Swift and Storm with clean map logs; the client update is on the local patch server as 2026-12-27.6 - close and reopen the launcher. Closed testing remains by invitation and nothing here is public yet.",
+  },
+  {
+    date: "2026-12-27",
     tag: "client",
     title: "Movement reconciliation is configurable, up to lockstep",
     body: "Your own movement now follows the server as closely as you choose. The new default is lockstep: the client sends intent only, starts your walk on the server's tick with no shown delay, never invents a path from where you are drawn, lands stop and slide corrections exactly where the server put you, and only turns when the server says so - no local prediction and no smoothing glide. If that feels too strict, [game] reconciliation in friheim-client.toml (or RUSTNAROK_CLIENT_RECONCILIATION) steps it down through tight (drawn 24 ms behind the server, corrections glide at most one cell), balanced (72 ms, the old behaviour) and loose (180 ms, the smoothest and least exact). Other units keep their interpolation either way. The update is on the local patch server as 2026-12-27.5; close and reopen the launcher to pick it up. Closed testing remains by invitation and nothing here is public yet.",
