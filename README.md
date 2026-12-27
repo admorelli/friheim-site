@@ -63,6 +63,23 @@ to them. Databases are never on that network and publish no ports.
 Production target: HTTPS (custom domain) in front of this
 container, APIs unpublished, `FRIHEIM_COOKIE_SECURE=1`.
 
+The panel includes the graphical Auction House (Allan,
+2026-12-27): Browse/Search, Buy Orders, Mine, Claims and History
+per realm, through `/api/pure/ah/*?realm=<id>` on the global
+account API only (the realm tabs select the economy, never a
+sign-in). Buying a listing and cancelling my listing/buy order
+are real escrow trades on the website — buying debits one of my
+own characters, which must be logged out of the game, and the
+item waits under Claims. Listing an item, creating a buy order,
+selling into a buy order and collecting claims need the live
+inventory and stay in game (`@ah list` / `@ah orders` /
+`@ah claims`); the panel says so instead of faking them. Item
+names are Gravity data: the panel shows item IDs, refine, cards,
+grade and random options, and names are shown in game. The
+Auction House is part of the panel, so the devlog/Pages build
+prunes it with the rest of the panel — no sign-in, form or
+authenticated Auction House ever reaches Pages.
+
 ## Two build modes
 
 One codebase, two builds (Allan, 2026-12-25):

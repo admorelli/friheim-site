@@ -36,6 +36,15 @@ pages, identity tokens, and a tiny JS island for live status/news.
   badges for rhythm/state, AA contrast, no Gravity art.
 - Content is ours: no official sprites/maps/screenshots, no fake
   counters, no superlatives, no placeholder text in production pages.
+- Auction House panel (Allan, 2026-12-27): graphical AH in the
+  panel (Browse/Search, Buy Orders, Mine, Claims, History) per
+  realm via `/api/pure/ah/*?realm=<id>` only — site -> API -> DB,
+  never site -> DB, and never on the devlog/Pages build (pruned
+  with the panel). Buy/cancel are real escrow actions; buying
+  needs the paying character offline and delivers into Claims.
+  Listing, buy-order creation, selling into an order and claim
+  collection stay in game (`@ah ...`): say so honestly, never
+  fake them. Item names are Gravity data: show IDs/properties.
 - XP rates are fixed per server and set by Friheim (Allan,
   2026-12-25): players choose the server, never a rate. Design
   ranges are internal — never publish them as a player choice or
