@@ -10,6 +10,12 @@ import type { NewsItem } from "../lib/types";
 export const newsItems: NewsItem[] = [
   {
     date: "2026-12-27",
+    tag: "client",
+    title: "Dead monsters stop walking, movement corrections stop rubber-banding",
+    body: "Two movement glitches are fixed in the client. A monster that died mid-walk kept gliding along its path while the death animation played, so the corpse travelled; death now halts the body where it is drawn and late move packets cannot restart it. Rubber-banding had several causes, all smoothed: a server-clock correction no longer glides units backwards along their path, a repath drops the nodes already passed instead of pulling the unit back to them, a walk that is already over is not replayed when the unit is drawn at its destination, and a stop a cell or two away glides the rest of the way instead of teleporting. The server stays authoritative for every position - this is client-side reconciliation of its corrections, not lockstep, which the rAthena protocol cannot do. The update is on the local patch server as 2026-12-27.2; close and reopen the launcher to pick it up. Closed testing remains by invitation and nothing here is public yet.",
+  },
+  {
+    date: "2026-12-27",
     tag: "server",
     title: "Players get @commands, @help, free @go cities and /nav",
     body: "A basic account could not list its commands or travel by command: @commands, @help and @go were only in the Super Player group. They are now normal player commands on Friheim, and @go warps free to its stock city list - @go prontera, @go 0, @help go for the full list - while @warp to anywhere stays GM-only and the Warper still covers fields and dungeons. The client also opens the navigation window for /nav and a bare /navi, and /nav prontera opens it already searching; /navi prontera 150/150 keeps working as before. Proven with a disposable basic account through the gateway: @commands lists 8 commands including go, @help go prints the city list, and @go prontera warps. All three realms already run the new server generation, deployed blue/green with nobody kicked, and the client update is on the local patch server as 2026-12-27.1. Closed testing remains by invitation and nothing here is public yet.",
