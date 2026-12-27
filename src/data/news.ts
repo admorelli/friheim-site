@@ -11,6 +11,12 @@ export const newsItems: NewsItem[] = [
   {
     date: "2026-12-27",
     tag: "client",
+    title: "/navi aldebaran navigates straight there",
+    body: "Typing a map name after /navi now starts navigation to that map instead of only opening the search window: /navi aldebaran routes to Aldebaran, and /navi prt_cas 153/163 keeps routing to that exact cell, as the official client does. A word that is not a map the navigation tables know still opens the window already searching for it, and /nav or a bare /navi still just opens the window. Navigation itself - the window, the route arrows and the typed /navi <map> <x>/<y> form - already existed in the Rust client; Friheim only added the /nav shortcuts and this direct destination. The update is on the local patch server as 2026-12-27.3; close and reopen the launcher to pick it up. Closed testing remains by invitation and nothing here is public yet.",
+  },
+  {
+    date: "2026-12-27",
+    tag: "client",
     title: "Dead monsters stop walking, movement corrections stop rubber-banding",
     body: "Two movement glitches are fixed in the client. A monster that died mid-walk kept gliding along its path while the death animation played, so the corpse travelled; death now halts the body where it is drawn and late move packets cannot restart it. Rubber-banding had several causes, all smoothed: a server-clock correction no longer glides units backwards along their path, a repath drops the nodes already passed instead of pulling the unit back to them, a walk that is already over is not replayed when the unit is drawn at its destination, and a stop a cell or two away glides the rest of the way instead of teleporting. The server stays authoritative for every position - this is client-side reconciliation of its corrections, not lockstep, which the rAthena protocol cannot do. The update is on the local patch server as 2026-12-27.2; close and reopen the launcher to pick it up. Closed testing remains by invitation and nothing here is public yet.",
   },
