@@ -49,6 +49,50 @@ export interface AhCurrency {
   itemId: number | null;
   webBuy: boolean;
   inGameOnly: boolean;
+  /** Full-screen catalogue facts (server friheim_ah_currency). */
+  taxPercent?: number;
+  maxPrice?: number;
+  maxTotal?: number;
+  durationDays?: number;
+}
+/** Full-screen search metadata denormalised by the game server
+ * onto listing/order rows (item_type -1 = not backfilled yet).
+ * Category ids: all|weapon|armor|costume|shadow|card|
+ * consumable|ammo|pet|etc|other. Price ranges/sorts only ever
+ * compare inside one currency. */
+export interface AhItemMeta {
+  category: string;
+  itemType: number;
+  itemSubtype: number;
+  locations: number;
+  slots: number;
+  equipLevelMin: number;
+  equipLevelMax: number;
+}
+export interface AhCategory {
+  id: string;
+  label: string;
+  /** Null before the server metadata migration: never invented. */
+  count?: number | null;
+}
+export interface AhPreview {
+  currency: AhCurrency;
+  price: number;
+  quantity: number;
+  total: number;
+  tax: number;
+  proceeds: number;
+  taxPercent: number;
+  durationDays: number;
+  expiresAt: string;
+}
+export interface AhPage {
+  total: number;
+  limit: number;
+  offset: number;
+  page: number;
+  pageSize: number;
+  pages: number;
 }
 export type AhSegment = "standard" | "cosmetic";
 export interface AhItemProps {
@@ -60,7 +104,7 @@ export interface AhItemProps {
   options: { id: number; value: number; param: number }[];
 }
 
-export interface AhListing {
+export interface AhListing extends AhItemMeta {
   id: number;
   mine: boolean;
   sellerName: string;
@@ -76,7 +120,7 @@ export interface AhListing {
   expiresAt: string;
 }
 
-export interface AhOrder {
+export interface AhOrder extends AhItemMeta {
   id: number;
   mine: boolean;
   buyerName: string;

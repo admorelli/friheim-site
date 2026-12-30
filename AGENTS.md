@@ -36,9 +36,14 @@ pages, identity tokens, and a tiny JS island for live status/news.
   badges for rhythm/state, AA contrast, no Gravity art.
 - Content is ours: no official sprites/maps/screenshots, no fake
   counters, no superlatives, no placeholder text in production pages.
-- Auction House panel (Allan, 2026-12-27): graphical AH in the
-  panel (Browse/Search, Buy Orders, Mine, Claims, History) per
-  realm via `/api/pure/ah/*?realm=<id>` only — site -> API -> DB,
+- Auction House panel (Allan, 2026-12-27): full-screen graphical
+  AH in the panel (Browse, Sell/Publish preview, Buy Orders, My
+  Listings, Claims, History; categories/filters rail left,
+  results/publish right) per realm via `/api/pure/ah/*?realm=<id>`
+  only — site -> API -> DB. The UI is the shared Market UI
+  component vendored byte-for-byte from `friheim-market-ui/web`
+  into `src/lib/market-ui/`; change it there first, then
+  re-vendor. Empty search browses everything.
   never site -> DB, and never on the devlog/Pages build (pruned
   with the panel). Buy/cancel are real escrow actions; buying
   needs the paying character offline and delivers into Claims.

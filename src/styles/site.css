@@ -230,33 +230,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .server-card p { padding: 0 14px 14px; }
 }
 
-/* Graphical Auction House in the account panel (Allan,
-   2026-12-27): browse/search, buy orders, mine, claims, history
-   per realm, through the API only. Never on the devlog/Pages
-   build: the panel page is pruned there. */
-.ah-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
-.ah-tab { display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 0 16px; border-radius: var(--friheim-radius-btn);
-  background: var(--friheim-btn-secondary-bg); color: var(--friheim-btn-secondary-text);
-  border: 1px solid var(--friheim-btn-secondary-border);
-  font: inherit; font-weight: 600; cursor: pointer; }
-.ah-tab[aria-pressed="true"] { background: var(--friheim-gold-500);
-  color: var(--friheim-navy-950); border-color: var(--friheim-gold-500); font-weight: 800; }
-.ah-search { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 10px 0; }
-.ah-search label, .ah-payer { display: grid; gap: 6px; font-weight: 700; }
-.ah-search input, .ah-search select, .ah-payer select, .ah-actions input {
-  min-height: 48px; padding: 0 14px; border-radius: var(--friheim-radius-btn);
-  background: var(--friheim-surface); color: var(--friheim-text);
-  border: 1px solid var(--friheim-border); font: inherit; }
-.ah-search .btn-secondary { min-height: 48px; }
-.ah-payer { max-width: 460px; margin-top: 6px; }
-#ah-message { min-height: 1.4em; font-weight: 700; }
-.ah-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
-  justify-content: space-between; padding: 12px 0;
-  border-bottom: 1px solid var(--friheim-border-soft); }
-.ah-main { min-width: 240px; flex: 1 1 320px; }
-.ah-price { font-weight: 800; color: var(--friheim-gold-400); margin-left: 8px; }
-.ah-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
-.ah-actions label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
-.ah-actions input { width: 96px; min-height: 44px; }
-.ah-actions .btn-play, .ah-actions .btn-secondary { min-height: 44px; padding: 0 20px; }
+/* Auction House panel styling lives in the shared Market UI
+   component (src/lib/market-ui/, vendored from
+   friheim-market-ui/web). Never on the devlog/Pages build: the
+   panel page is pruned there. */
