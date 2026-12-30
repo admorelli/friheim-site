@@ -9,6 +9,12 @@ import type { NewsItem } from "../lib/types";
  * same date, tag, title and body in both places. */
 export const newsItems: NewsItem[] = [
   {
+    date: "2026-12-30",
+    tag: "client",
+    title: "Blank Auction House search browses instead of sticking",
+    body: "A blank Auction House search could look like a crash: the search box refused an empty answer, so a script that says to leave the field empty to browse never continued, and the hidden Auction House broker that answers @ah from anywhere could not open or submit its input box because it has no visible unit. Empty NPC text input is now sent as the real answer it is, input boxes open and submit for the NPC whose dialogue is already open even when that NPC is hidden, and blank /ah search opens browse-all. Regression tests cover blank search, empty result snapshots clearing the rows, and hidden-dialogue input opening and submitting; the auction and NPC input test modules pass and the client checks clean on wgpu 31. The fix is published in friheim-client and pinned in the umbrella; it reaches the local patch server with the next client patch. Closed testing remains by invitation and nothing here is public yet.",
+  },
+  {
     date: "2026-12-27",
     tag: "server",
     title: "Learning from MuhRO without copying it: guidance, hubs, events, market transparency",
