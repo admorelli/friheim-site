@@ -1,0 +1,62 @@
+---
+import Base from "../layouts/Base.astro";
+import { withBase } from "../lib/paths";
+
+const realms = [
+  { name: "Pure", accent: "accent-pure", exp: "3x", drops: "2x", cards: "1x", note: "Midgard Pure, the calm original pace. Running now in closed testing." },
+  { name: "Swift", accent: "accent-swift", exp: "10x", drops: "5x", cards: "3x", note: "Fast and light, for players with less time. Opens when Pure is solid." },
+  { name: "Storm", accent: "accent-storm", exp: "50x", drops: "10x", cards: "5x", note: "Intense progression, same fair rules. Opens when Pure is solid." },
+];
+---
+<Base title="Fair-play charter" description="The Friheim fair-play charter: fixed rates, real money only for cosmetics with no stats or slots, boosters earned by playing, no VIP rate, no surprise wipe, and clear rules on bots, multiclienting and RMT." current="/charter/">
+  <main id="content"><div class="wrap">
+    <h1>Fair-play charter</h1>
+    <p class="lead">Friheim is free and has no pay-to-win. This charter is the written promise behind that sentence: what the rates are, what money can and cannot buy, and what happens to your progress. If anything here ever changes, it is announced here first — never applied quietly and never retroactively sold.</p>
+
+    <h2>Fixed rates, the same for everyone</h2>
+    <p>You choose the server, never a rate. Each realm's rate is fixed by Friheim, identical for every account, and there is no per-player slider, no paid rate and no VIP rate.</p>
+    <div class="grid">
+      {realms.map((realm) => (
+        <article class="card">
+          <h3><span class={`accent ${realm.accent}`}>{realm.name}</span></h3>
+          <p><strong class="num">{realm.exp} EXP · {realm.drops} drops · {realm.cards} cards.</strong></p>
+          <p>{realm.note}</p>
+        </article>
+      ))}
+    </div>
+    <p>MVP cards drop at <strong class="num">1x</strong> on every realm, including Storm. Speed changes how fast you level; it never changes who can buy their way past a rare drop.</p>
+
+    <h2>Real money buys cosmetics only</h2>
+    <ul>
+      <li><strong>Never for sale:</strong> EXP or drop rates, zeny, equipment, cards, refine or grade materials, MVP access, queue priority that affects progression, or any combat advantage.</li>
+      <li><strong>Cosmetics carry no power:</strong> costume items have no combat stats, no card slots and no enchants with stats. Looking different is the whole effect.</li>
+      <li><strong>Two separate balances:</strong> credits earned through gameplay and cosmetic credits are kept apart. Earned credits are never sold; cosmetic credits can only price costume items in the Auction House's separate cosmetic segment.</li>
+      <li><strong>No VIP tier:</strong> there is no subscription, premium account or supporter rank that changes rates, drops, storage power or access to content.</li>
+    </ul>
+    <p>Optional project support, if it ever exists, will be cosmetic-only, described on this page before it opens, and removable without losing anything you earned by playing.</p>
+
+    <h2>Boosters are earned, capped and shared fairly</h2>
+    <p>Boosters and earned credits come from playing — weighted by difficulty and time invested, so harder and longer content pays more than repeating the easiest route. They are capped weekly, so a free weekend and a paid wallet reach the same ceiling: the cap resets for everyone at the same moment, and money cannot raise it.</p>
+
+    <h2>No surprise wipe</h2>
+    <p>Your characters and items are not a seasonal reset waiting to happen. There is no surprise wipe: if a realm ever had to close or merge, it would be announced well in advance, with what happens to characters, items and credits written down before anything moves. Closed-testing progress is the one honest exception, and it is labelled as testing while it lasts.</p>
+
+    <h2>Bots, multiclienting and RMT</h2>
+    <ul>
+      <li><strong>Bots and automation:</strong> bots, cheats and gameplay automation are not allowed. Visual quality-of-life is only what the Friheim client offers to everyone, equally.</li>
+      <li><strong>Multiclienting:</strong> running extra clients to farm, buff, vend, hold spots or feed another character is not allowed. The Auction House replaces alt vending, so nobody needs a second client to sell while offline. Playing together with other people in your household is fine — each person plays their own account.</li>
+      <li><strong>RMT:</strong> buying or selling zeny, items, credits or accounts for real money is not allowed, on either side of the trade. Progression changes hands by playing and through the in-game economy only.</li>
+      <li><strong>Accounts:</strong> one person, their accounts, no credential sharing. We never ask for your password by email, chat or any form outside official registration.</li>
+    </ul>
+    <p>Enforcement is gentle and documented: a clear warning with what was detected and how to fix it, progressive temporary sanctions if it repeats, and a permanent ban only for repeated, documented abuse. See also the <a href={withBase("/rules/")}>rules</a>.</p>
+
+    <h2>What it costs, and where support would go</h2>
+    <p>Server costs are small in this phase — hosting, domain and backups — and are covered by the project, not by selling power. If optional cosmetic support ever opens, this page will say beforehand what it funds, and a periodic summary of costs and support will be published here. Support would keep the lights on; it would never become a second progression system, and Friheim does not promise returns, tokens or resale value on anything.</p>
+
+    <h2>Changes to this charter</h2>
+    <p>This charter can gain detail as systems open, but its core does not move: fixed rates, cosmetics-only money, earned boosters, no VIP rate and no surprise wipe. Any change is announced in the <a href={withBase("/news/")}>news</a> and written here before it takes effect.</p>
+  </div></main>
+</Base>
+<style>
+  .lead { font-size: 19px; max-width: 760px; }
+</style>
