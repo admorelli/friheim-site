@@ -15,6 +15,7 @@ export const en = {
     ["Status", "/status/"],
     ["News", "/news/"],
     ["Rules", "/rules/"],
+    ["Charter", "/charter/"],
     ["FAQ", "/faq/"],
     ["Contact", "/contact/"],
   ] as const,
