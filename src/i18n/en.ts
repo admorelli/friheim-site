@@ -13,6 +13,7 @@ export const en = {
     ["Home", "/"],
     ["How to play", "/how-to-play/"],
     ["Status", "/status/"],
+    ["Calendar", "/calendar/"],
     ["News", "/news/"],
     ["Rules", "/rules/"],
     ["FAQ", "/faq/"],
