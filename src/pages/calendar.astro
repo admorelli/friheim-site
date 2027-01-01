@@ -1,0 +1,68 @@
+---
+import Base from "../layouts/Base.astro";
+import { withBase } from "../lib/paths";
+import {
+  weeklyCalendarDays,
+  weeklyCalendarTimeZone,
+  weeklyEvents,
+} from "../data/weekly-calendar";
+
+const categoryLabels: Record<string, string> = {
+  reset: "Reset",
+  woe: "WoE",
+  battlegrounds: "Battlegrounds",
+  "mvp-bounty": "MVP bounty",
+  hunting: "Hunting",
+};
+
+const byDay = weeklyCalendarDays.map((day, index) => ({
+  day,
+  events: weeklyEvents.filter((event) => event.weekday === index + 1),
+}));
+---
+<Base title="Weekly calendar" description="Friheim's weekly rhythm: Monday booster and rotation reset, battlegrounds evenings, an MVP bounty window, a hunting evening, and War of Emperium on the weekend. Times in Europe/Lisbon." current="/calendar/">
+  <main id="content"><div class="wrap">
+    <h1>Weekly calendar</h1>
+    <p class="lead">A reason to log in today, and a rhythm you can plan a guild around. Every window below is free to enter, rewards are earned by playing, and the weekly booster cap resets for everyone at the same moment — there is no paid entry and no VIP rate.</p>
+    <p class="note">Times are shown in {weeklyCalendarTimeZone}. Friheim is in closed testing: this is the planned weekly rhythm for public play, and any change is announced in the <a href={withBase("/news/")}>news</a> before it counts.</p>
+
+    <div class="week">
+      {byDay.map(({ day, events }) => (
+        <section class="card day">
+          <h2>{day}</h2>
+          {events.length === 0 ? (
+            <p class="muted">Open play — no scheduled window.</p>
+          ) : (
+            events.map((event) => (
+              <article class="event">
+                <p class="event-meta">
+                  <span class="badge teal">{categoryLabels[event.category]}</span>
+                  <span class="num">{event.start}{event.end ? `–${event.end}` : ""}</span>
+                  <span class="muted">{event.realms.join(" · ")}</span>
+                </p>
+                <h3>{event.title}</h3>
+                <p>{event.description}</p>
+              </article>
+            ))
+          )}
+        </section>
+      ))}
+    </div>
+
+    <h2>How the week fits together</h2>
+    <ul>
+      <li><strong>Monday resets the ceiling:</strong> booster cap, hunting rotation and MVP bounty refresh together, so the week starts equal for everyone.</li>
+      <li><strong>Weeknights are for queues and bounties:</strong> battlegrounds twice, one MVP bounty window, and a hunting evening on Swift and Storm.</li>
+      <li><strong>The weekend is for guilds:</strong> War of Emperium on Saturday evening and a second, earlier front on Sunday.</li>
+    </ul>
+    <p>The fairness rules behind these windows — earned boosters, 1x MVP cards, cosmetics-only money — are written in the <a href={withBase("/rules/")}>rules</a>.</p>
+  </div></main>
+</Base>
+<style>
+  .lead { font-size: 19px; max-width: 760px; }
+  .week { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 28px 0; }
+  .day h2 { margin-top: 0; font-size: 18px; }
+  .event + .event { margin-top: 18px; border-top: 1px solid var(--friheim-border-soft); padding-top: 18px; }
+  .event h3 { margin: 8px 0 6px; font-size: 17px; }
+  .event-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0; font-size: 14px; }
+</style>
