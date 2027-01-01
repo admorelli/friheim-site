@@ -24,7 +24,7 @@ const devlogPrune = {
     "astro:build:done": async ({ dir }) => {
       const { readdir, readFile, rm } = await import("node:fs/promises");
       for (const page of [
-        "how-to-play", "status", "rules", "faq", "contact", "panel",
+        "how-to-play", "differences", "roadmap", "status", "rules", "faq", "contact", "panel",
         "como-jogar", "estado", "regras", "contacto", "register",
         "registo", "registro",
       ]) {

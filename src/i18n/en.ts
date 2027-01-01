@@ -12,6 +12,8 @@ export const en = {
   nav: [
     ["Home", "/"],
     ["How to play", "/how-to-play/"],
+    ["Differences", "/differences/"],
+    ["Roadmap", "/roadmap/"],
     ["Status", "/status/"],
     ["News", "/news/"],
     ["Rules", "/rules/"],
