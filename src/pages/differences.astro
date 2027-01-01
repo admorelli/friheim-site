@@ -1,0 +1,92 @@
+---
+import Base from "../layouts/Base.astro";
+import { withBase } from "../lib/paths";
+
+const rows = [
+  {
+    topic: "Rates",
+    friheim: "Fixed per realm — Pure 3x, Swift 10x, Storm 50x EXP — the same for every account. You choose the server, never a rate.",
+    elsewhere: "Per-player rate choices, paid rate boosts or VIP multipliers that split one server into payers and everyone else.",
+  },
+  {
+    topic: "Real money",
+    friheim: "Cosmetics only, with no stats, no card slots and no stat enchants. Earned credits and cosmetic credits are separate balances.",
+    elsewhere: "Cash-shop power: gear, cards, refine materials, rates or convenience that decides fights and the economy.",
+  },
+  {
+    topic: "Boosters",
+    friheim: "Earned by playing, weighted by difficulty and time, and capped weekly for everyone at the same reset.",
+    elsewhere: "Boosters sold for cash or points, so the ceiling is a wallet instead of a week of play.",
+  },
+  {
+    topic: "Economy",
+    friheim: "Our own multi-currency Auction House: account-wide, offline sales and buy orders, server-held escrow, prices in zeny, episode coins, barter items, Blessings or earned credits.",
+    elsewhere: "Alt-character vending that rewards leaving extra clients online, and economies priced in whatever the cash shop sells.",
+  },
+  {
+    topic: "Your progress",
+    friheim: "No surprise wipe. Any closure or merge would be announced well in advance, with characters, items and credits accounted for first.",
+    elsewhere: "Seasonal resets and sudden wipes that delete progress to sell a fresh start.",
+  },
+  {
+    topic: "Client and launcher",
+    friheim: "Our own light client and launcher, Linux included as a first-class citizen, signed patches and honest status. Official game data is downloaded by the player from the official source, never redistributed.",
+    elsewhere: "A repacked official client, opaque patchers, and Windows-only assumptions.",
+  },
+  {
+    topic: "Rules and enforcement",
+    friheim: "Written charter, gentle anti-abuse: clear warning, progressive temporary sanctions, permanent ban only for repeated documented abuse.",
+    elsewhere: "Fine print that changes after purchase, and bans or unbans that depend on who paid.",
+  },
+  {
+    topic: "Development",
+    friheim: "Built in public: open code, dated news with exact numbers, and a public roadmap. Closed testing is labelled as closed testing.",
+    elsewhere: "Fake player counters, invented launch dates and superlatives instead of verifiable state.",
+  },
+];
+---
+<Base title="How Friheim differs" description="How Friheim differs: fixed 3x/10x/50x rates, cosmetics-only money, earned and weekly-capped boosters, a multi-currency Auction House instead of alt vending, no surprise wipe, and development in public." current="/differences/">
+  <main id="content"><div class="wrap">
+    <h1>How Friheim differs</h1>
+    <p class="lead">Friheim is a free Renewal server family with no pay-to-win. Plenty of servers say that; this page is the checkable version — each difference below is a rule you can hold us to, written in the <a href={withBase("/rules/")}>rules</a>.</p>
+
+    <div class="diff-table" role="table" aria-label="Friheim compared with common private-server practice">
+      <div class="diff-row diff-head" role="row">
+        <span role="columnheader">Topic</span>
+        <span role="columnheader">Friheim</span>
+        <span role="columnheader">Common elsewhere</span>
+      </div>
+      {rows.map((row) => (
+        <div class="diff-row" role="row">
+          <span class="diff-topic" role="cell">{row.topic}</span>
+          <span role="cell">{row.friheim}</span>
+          <span class="muted" role="cell">{row.elsewhere}</span>
+        </div>
+      ))}
+    </div>
+
+    <h2>Three paces, one set of rules</h2>
+    <p>Pure (<span class="num">3x EXP · 2x drops · 1x cards</span>) is the calm original. Swift (<span class="num">10x · 5x · 3x</span>) and Storm (<span class="num">50x · 10x · 5x</span>) are planned for players with less time, opening when Pure is solid. MVP cards stay at <span class="num">1x</span> everywhere, boosters stay earned and weekly-capped, and money stays cosmetic on every realm — pace is the only difference.</p>
+
+    <h2>What we deliberately do not do</h2>
+    <ul>
+      <li>No vote or booster points, and no rate for sale at any price.</li>
+      <li>No costume enchants with combat stats, and no card slots on cosmetics.</li>
+      <li>No alt vending: the Auction House is the storefront, tied to your account.</li>
+      <li>No fake counters, manufactured urgency or placeholder promises. If a number is not real yet, the site says so.</li>
+    </ul>
+    <p>Where this is heading, and in what order, is on the <a href={withBase("/roadmap/")}>public roadmap</a>.</p>
+  </div></main>
+</Base>
+<style>
+  .lead { font-size: 19px; max-width: 760px; }
+  .diff-table { margin: 28px 0; border: 1px solid var(--friheim-border-soft); border-radius: var(--friheim-radius); overflow: hidden; }
+  .diff-row { display: grid; grid-template-columns: 150px 1fr 1fr; gap: 18px; padding: 16px 20px; background: var(--friheim-surface); }
+  .diff-row + .diff-row { border-top: 1px solid var(--friheim-border-soft); }
+  .diff-head { font-weight: 800; }
+  .diff-topic { font-weight: 700; }
+  @media (max-width: 720px) {
+    .diff-row { grid-template-columns: 1fr; gap: 6px; }
+    .diff-head { display: none; }
+  }
+</style>

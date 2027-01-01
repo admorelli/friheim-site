@@ -1,0 +1,69 @@
+---
+import Base from "../layouts/Base.astro";
+import { withBase } from "../lib/paths";
+
+const phases = [
+  {
+    name: "Now — closed testing",
+    state: "Running",
+    items: [
+      "Midgard Pure at 3x EXP, with Swift (10x) and Storm (50x) realms prepared behind it.",
+      "Our own launcher and client, signed patches, one global account, and honest realm status.",
+      "Fullscreen multi-currency Auction House in game, in the account panel and in the launcher.",
+      "Stock services switched on instead of reinvented: warper, healer, breeder, stylist, reset, card removal and hunting missions where the pace fits.",
+      "Blue/green deploys with native session draining, so updates do not kick players.",
+    ],
+  },
+  {
+    name: "Next — guidance and transparency",
+    state: "In preparation",
+    items: [
+      "A Friheim Hall and Workshop grouping the live services in one place.",
+      "Level-aware guidance — what to do next — in the launcher, panel and game.",
+      "Auction House market transparency: last sales, price trends and a public snapshot.",
+      "A training dummy and Build Manager for testing builds without guesswork.",
+      "A weekly event rhythm — War of Emperium, battlegrounds, MVP bounty and hunting evenings — published as a calendar before it counts.",
+    ],
+  },
+  {
+    name: "Later — depth, once the core is solid",
+    state: "Planned",
+    items: [
+      "Swift and Storm opening to players, in that order, when Pure is solid.",
+      "Online registration with verification and anti-abuse limits, when it is safe to open.",
+      "Recyclers and earned-credit issuance across more of the game, weighted by difficulty and time.",
+      "Panel search across characters and storages, and more client comfort features.",
+      "Cosmetics depth — looks only, never stats — and instance content fill-in.",
+    ],
+  },
+];
+---
+<Base title="Roadmap" description="The public Friheim roadmap: closed testing now, guidance and market transparency next, Swift and Storm and open registration later — with no invented dates and a list of what is deliberately not coming." current="/roadmap/">
+  <main id="content"><div class="wrap">
+    <h1>Public roadmap</h1>
+    <p class="lead">What exists, what is being prepared, and what comes later — in that order, with no invented dates. Friheim is in closed testing by invitation; this roadmap describes direction, not a launch countdown. Finished work is announced with exact numbers in the <a href={withBase("/news/")}>news</a>.</p>
+
+    {phases.map((phase) => (
+      <section>
+        <h2>{phase.name} <span class="badge teal">{phase.state}</span></h2>
+        <ul>
+          {phase.items.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+    ))}
+
+    <h2>Deliberately not coming</h2>
+    <ul>
+      <li>Pay-to-win in any form: no rates, gear, cards or materials for real money, and no VIP tier.</li>
+      <li>Vote or booster points, and costume enchants with combat stats.</li>
+      <li>Alt vending — the Auction House is the storefront.</li>
+      <li>Player-set rates: you choose the realm, the realm's rate is fixed.</li>
+      <li>A surprise wipe or a seasonal reset of your progress.</li>
+    </ul>
+    <p>The rules behind this roadmap are written in the <a href={withBase("/rules/")}>rules</a>; how they compare with common private-server practice is on <a href={withBase("/differences/")}>how Friheim differs</a>. If priorities change, this page changes first and the news says why.</p>
+  </div></main>
+</Base>
+<style>
+  .lead { font-size: 19px; max-width: 760px; }
+  h2 .badge { vertical-align: middle; margin-left: 8px; }
+</style>
